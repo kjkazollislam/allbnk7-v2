@@ -2,13 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
-body, p, h1, h2, h3, h4, h5, h6, span, div, input, button, select, textarea, a {
-  font-family: 'Noto Serif Bengali', serif !important;
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+body, p, h1, h2, h3, h4, h5, h6, span, div, input, button, select, textarea, a, label {
+  font-family: 'Noto Serif Bengali', 'Kohinoor Bangla', 'Bangla Sangam MN', sans-serif !important;
+}
+
+/* Right-click, text selection & copy/paste fully enabled */
 body {
-  user-select: none;
-  -webkit-user-select: none;
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent iOS Safari forced auto-zoom on input focus */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Smooth momentum touch scrolling for iPhone/Android */
+.ios-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Sleek visible scrollbar for custom dropdown modals */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #10b981;
+  border-radius: 999px;
+}
+body.dark-mode .custom-scroll::-webkit-scrollbar-track {
+  background: #141724;
+}
+body.dark-mode .custom-scroll::-webkit-scrollbar-thumb {
+  background: #059669;
 }
 
 @keyframes fadeIn {
@@ -50,7 +91,7 @@ body {
   100% { transform: translateX(0); }
 }
 
-/* Right to Left Slow News Ticker Animation */
+/* Right to Left News Ticker (Immediately visible on load) */
 .ticker-wrapper {
   overflow: hidden;
   white-space: nowrap;
@@ -59,8 +100,10 @@ body {
 }
 .ticker-text {
   display: inline-block;
-  padding-left: 100%;
-  animation: ticker-rtl 40s linear infinite;
+  padding-left: 12px;
+  line-height: 1.5;
+  animation: ticker-rtl 32s linear infinite;
+  will-change: transform;
 }
 .ticker-wrapper:hover .ticker-text {
   animation-play-state: paused;
@@ -70,35 +113,40 @@ body {
   100% { transform: translateX(-100%); }
 }
 
-/* Floating 3D Bank Card & Connected Bottom Name Bar */
+/* Floating 3D Bank Card — Edge-to-Edge Full-Box Logo (Zero Side Gaps) */
 .bank-floating-card {
   box-shadow: 0 10px 24px -4px rgba(5, 150, 105, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
   border: 2px solid rgba(5, 150, 105, 0.35);
   background: #ffffff;
+  overflow: hidden;
 }
 .bank-logo-box {
   width: 100%;
-  height: 55px;
+  height: 62px;
   overflow: hidden;
   position: relative;
   background: #ffffff;
+  padding: 0;
+  margin: 0;
 }
 .bank-logo-box img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.06);
   display: block;
 }
 .bank-name-bar {
   width: 100%;
-  padding: 5px 4px;
+  padding: 6px 4px;
   text-align: center;
   background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 50%, #ecfdf5 100%);
   border-top: 1.5px solid rgba(5, 150, 105, 0.25);
   color: #065f46;
   font-weight: 800;
   font-size: 11px;
-  line-height: 1.25;
+  line-height: 1.4;
   letter-spacing: 0.01em;
 }
 
@@ -111,19 +159,21 @@ body {
   scrollbar-width: none;
 }
 
-/* iOS Glassmorphism Styles */
+/* iOS Glassmorphism + Safe Area Support (iPhone Notch & Home Bar) */
 .ios-glass-header {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid rgba(5, 150, 105, 0.15);
+  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
 .ios-glass-nav {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: blur(24px) saturate(200%);
   -webkit-backdrop-filter: blur(24px) saturate(200%);
   border-top: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.08);
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Floating Icon & Auth Card Glassmorphism */
@@ -138,7 +188,7 @@ body {
   animation: floatSlow 5s ease-in-out 1.5s infinite;
 }
 .auth-glass-card {
-  background: rgba(255, 255, 255, 0.90);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.8);
@@ -266,12 +316,12 @@ body.dark-mode .gateway-radio:checked + div {
   background-color: #064e3b !important;
 }
 body.dark-mode .bank-floating-card {
-  background: #181b2a !important;
+  background: #13382e !important;
   border-color: rgba(16, 185, 129, 0.45) !important;
   box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.65), 0 0 15px rgba(5, 150, 105, 0.22) !important;
 }
 body.dark-mode .bank-logo-box {
-  background: #0f111a !important;
+  background: #13382e !important;
 }
 body.dark-mode .bank-name-bar {
   background: linear-gradient(90deg, #0f2922 0%, #13382e 50%, #0f2922 100%) !important;
