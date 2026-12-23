@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import BottomNav from '../components/BottomNav';
 
 export default function InboxPage() {
   const { visibleInboxItems, navigate, setSearchOpen, markAllNotificationsAsRead } = useApp();
