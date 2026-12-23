@@ -1,12 +1,48 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import CustomerReviews from '../components/CustomerReviews';
 import { DEFAULT_SUPPORT_EMAIL } from '../../shared/helpers';
 
+const STATS = [
+  { label: 'মোট নিবন্ধিত গ্রাহক', value: '৫০,০০০+', icon: 'bx-group' },
+  { label: 'মোট বিতরণকৃত লোন', value: '৳ ১২০ কোটি+', icon: 'bx-money' },
+  { label: 'গড় অনুমোদন সময়', value: '৫ মিনিট', icon: 'bx-timer' },
+  { label: 'গ্রাহক সন্তুষ্টি হার', value: '৯৮%', icon: 'bx-happy-heart-eyes' },
+];
+
+const LANDING_FAQS = [
+  {
+    q: 'কারা এই লোন সেবার জন্য আবেদন করতে পারবেন?',
+    a: 'বাংলাদেশের যেকোনো প্রাপ্তবয়স্ক নাগরিক যাদের বৈধ জাতীয় পরিচয়পত্র (NID) এবং সচল মোবাইল নাম্বার আছে, তারা ঘরে বসেই আবেদন করতে পারবেন।',
+  },
+  {
+    q: 'সর্বোচ্চ কত টাকা এবং কত মাসের জন্য লোন নেওয়া যাবে?',
+    a: '৫,০০০ টাকা থেকে শুরু করে সর্বোচ্চ ৫,০০,০০০ টাকা পর্যন্ত ৩, ৬, ৯, ১২, ১৮, ২৪ বা ৩৬ মাসের সহজ মেয়াদে আবেদন করা যায়।',
+  },
+  {
+    q: 'লোন অনুমোদন হতে কত সময় লাগে?',
+    a: 'সঠিক তথ্য ও প্রয়োজনীয় ধাপ সম্পন্ন করার পর সাধারণত ৫ থেকে ১৫ মিনিটের মধ্যেই আবেদন যাচাই করে অনুমোদন দেওয়া হয়।',
+  },
+  {
+    q: 'অনুমোদিত টাকা কীভাবে গ্রহণ ও উত্তোলন করব?',
+    a: 'আবেদন অনুমোদিত হলে টাকা সরাসরি আপনার অ্যাপ ব্যালেন্সে যোগ হবে এবং সেখান থেকে বিকাশ, নগদ বা রকেটে সহজেই উত্তোলন করতে পারবেন।',
+  },
+  {
+    q: 'মাসিক কিস্তি কীভাবে পরিশোধ করতে হয়?',
+    a: 'আপনার পছন্দের মোবাইল ব্যাংকিং (বিকাশ, নগদ বা রকেট) ব্যবহার করে নির্ধারিত তারিখে সহজেই মাসিক কিস্তি পরিশোধ করা যায়।',
+  },
+  {
+    q: 'আমার ব্যক্তিগত তথ্য কি সম্পূর্ণ নিরাপদ?',
+    a: 'হ্যাঁ, আমাদের প্ল্যাটফর্মে গ্রাহকের সকল তথ্য ও লেনদেন সম্পূর্ণ নিরাপদ এবং সুরক্ষিত ব্যবস্থায় সংরক্ষিত থাকে।',
+  },
+];
+
 export default function LandingPage() {
-  const { brandName, appLogo, navigate, setCustomerCareOpen } = useApp();
+  const { brandName, appLogo, navigate, setCustomerCareOpen, openWhatsApp } = useApp();
+  const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f4fbf8] animate-fadeIn">
+    <div className="flex flex-col min-h-screen bg-[#f4fbf8]">
       {/* Top Landing Navbar */}
       <header className="w-full ios-glass-header sticky top-0 z-50 px-4 md:px-12 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('landing-page')}>
@@ -33,7 +69,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Clean Hero Section */}
+      {/* Hero Section */}
       <section className="w-full bg-gradient-to-br from-[#ecfdf5] via-[#f0fdf9] to-[#f4f5f7] py-12 md:py-20 px-4 md:px-12 border-b border-primary-100 relative overflow-hidden">
         <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2 bg-white/90 border border-primary-200 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold text-primary-700 shadow-sm">
@@ -100,6 +136,27 @@ export default function LandingPage() {
                 <p className="text-[11px] text-gray-500 mt-0.5">মোবাইল ব্যাংকিংয়ের মাধ্যমে অটোমেটিক পেমেন্ট কনফিগারেশন।</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Counter Section (সংখ্যায় আমাদের সাফল্য) */}
+      <section className="w-full py-10 px-4 md:px-12 bg-gradient-to-r from-primary-900 via-primary-800 to-primary-700 text-white">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-center text-xl md:text-2xl font-extrabold mb-6 text-emerald-50">
+            সংখ্যায় আমাদের সাফল্য ও গ্রাহক আস্থা
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {STATS.map((st, idx) => (
+              <div
+                key={idx}
+                className="bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-5 text-center shadow-lg"
+              >
+                <i className={`bx ${st.icon} text-3xl text-emerald-300 mb-2`} />
+                <h3 className="text-2xl md:text-3xl font-black text-white">{st.value}</h3>
+                <p className="text-xs text-emerald-100 mt-1 font-semibold">{st.label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -214,40 +271,81 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Client Reviews */}
+      {/* Customer Reviews with Cartoon Avatars */}
       <section className="w-full py-12 px-4 md:px-12 bg-[#f4f5f7]">
         <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-8">আমাদের গ্রাহকরা কী বলছেন</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 relative">
-              <i className="bx bxs-quote-right absolute top-4 right-4 text-4xl text-primary-50" />
-              <div className="flex text-amber-400 mb-3">
-                <i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" />
-              </div>
-              <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-                "ব্যবসার জরুরি প্রয়োজনে লোনটি আমার খুব উপকারে এসেছে। কোনো ঝামেলা ছাড়াই মাত্র কয়েক মিনিটে টাকা পেয়েছি।"
-              </p>
-              <h4 className="font-bold text-gray-900 text-sm">- রফিকুল ইসলাম, ঢাকা</h4>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">আমাদের গ্রাহকরা কী বলছেন</h2>
+          <p className="text-xs md:text-sm text-gray-500 mb-8">সারা বাংলাদেশের হাজারো সন্তুষ্ট গ্রাহকের অভিজ্ঞতা</p>
+          <CustomerReviews variant="grid" />
+        </div>
+      </section>
+
+      {/* FAQ Accordion Section */}
+      <section className="w-full py-12 px-4 md:px-12 bg-white">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">সাধারণ জিজ্ঞাসা (FAQ)</h2>
+            <p className="text-xs md:text-sm text-gray-500">আপনার মনে থাকা সাধারণ কিছু প্রশ্নের সহজ উত্তর</p>
+          </div>
+
+          <div className="space-y-3">
+            {LANDING_FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className="border-2 border-primary-100 rounded-2xl overflow-hidden bg-gray-50/70 transition-all"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full px-5 py-4 flex items-center justify-between text-left font-extrabold text-sm text-gray-900 gap-3"
+                  >
+                    <span>{item.q}</span>
+                    <i
+                      className={`bx bx-chevron-down text-2xl text-primary-600 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-primary-100 pt-3 bg-white">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Support CTA Banner */}
+      <section className="w-full py-10 px-4 md:px-12 bg-[#f4f5f7]">
+        <div className="max-w-5xl mx-auto bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 rounded-3xl p-8 md:p-10 text-center text-white shadow-xl relative overflow-hidden">
+          <div className="relative z-10 space-y-4">
+            <div className="w-14 h-14 rounded-full bg-white/15 border border-white/30 flex items-center justify-center mx-auto">
+              <i className="bx bx-support text-3xl text-white" />
             </div>
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 relative">
-              <i className="bx bxs-quote-right absolute top-4 right-4 text-4xl text-primary-50" />
-              <div className="flex text-amber-400 mb-3">
-                <i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" />
-              </div>
-              <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-                "তাদের সার্ভিস আসলেই দারুণ! অন্যান্য জায়গায় অনেক পেপারওয়ার্ক লাগে, কিন্তু এখানে এনআইডি দিয়েই কাজ হয়ে গেছে।"
-              </p>
-              <h4 className="font-bold text-gray-900 text-sm">- তানিয়া আক্তার, সিলেট</h4>
-            </div>
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 relative">
-              <i className="bx bxs-quote-right absolute top-4 right-4 text-4xl text-primary-50" />
-              <div className="flex text-amber-400 mb-3">
-                <i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star" /><i className="bx bxs-star-half" />
-              </div>
-              <p className="text-sm text-gray-600 mb-4 leading-relaxed">
-                "কাস্টমার সাপোর্ট খুব হেল্পফুল। বিকাশ নাম্বারে পেমেন্ট নেওয়ার সিস্টেমটা আমার কাছে সবচেয়ে সহজ লেগেছে।"
-              </p>
-              <h4 className="font-bold text-gray-900 text-sm">- মেহেদী হাসান, রাজশাহী</h4>
+            <h2 className="text-2xl md:text-3xl font-extrabold">কোনো প্রশ্ন আছে? আমরা আছি আপনার পাশে</h2>
+            <p className="text-xs md:text-sm text-emerald-100 max-w-xl mx-auto">
+              লোন আবেদন বা একাউন্ট সংক্রান্ত যেকোনো সহায়তার জন্য সরাসরি আমাদের ২৪/৭ সাপোর্ট টিমের সাথে যোগাযোগ করুন অথবা এখনই নতুন একাউন্ট খুলুন।
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('register-page')}
+                className="w-full sm:w-auto px-7 py-3.5 bg-white text-primary-800 font-extrabold text-sm rounded-2xl shadow-md hover:bg-emerald-50 active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                <i className="bx bx-user-plus text-xl" /> এখনই একাউন্ট খুলুন
+              </button>
+              <button
+                type="button"
+                onClick={openWhatsApp}
+                className="w-full sm:w-auto px-7 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm rounded-2xl shadow-md border border-white/30 active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                <i className="bx bxl-whatsapp text-xl" /> হোয়াটসঅ্যাপ সাপোর্ট
+              </button>
             </div>
           </div>
         </div>
