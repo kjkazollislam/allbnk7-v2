@@ -1,7 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import BottomNav from '../components/BottomNav';
+import CustomerReviews from '../components/CustomerReviews';
 import { DEFAULT_SUPPORT_EMAIL, DEFAULT_USER_AVATAR, svgPlaceholder } from '../../shared/helpers';
+
+const MENU_ITEMS = [
+  { id: 'apply', label: 'লোন আবেদন', icon: 'bx-shield-plus', page: 'apply-page' },
+  { id: 'cashout', label: 'ক্যাশ আউট', icon: 'bx-shield-minus', action: 'cashout' },
+  { id: 'deposit', label: 'জমা দিন', icon: 'bx-wallet', page: 'deposit-page' },
+  { id: 'profile', label: 'প্রোফাইল', icon: 'bx-user-circle', page: 'profile-page' },
+  { id: 'myloans', label: 'আমার লোন', icon: 'bx-spreadsheet', page: 'my-loans-page' },
+  { id: 'update', label: 'হালনাগাদ', icon: 'bx-refresh', page: 'profile-page' },
+  { id: 'support', label: 'যোগাযোগ', icon: 'bx-support', action: 'support' },
+  { id: 'about', label: 'সম্পর্কে', icon: 'bx-info-circle', page: 'about-page' },
+];
+
+const QUICK_FAQS = [
+  {
+    q: 'লোন অনুমোদনে কত সময় লাগে?',
+    a: 'সঠিক তথ্য দিয়ে আবেদন করার পর সাধারণত ৫ থেকে ১৫ মিনিটের মধ্যে যাচাই সম্পন্ন হয়ে ব্যালেন্স যুক্ত হয়।',
+  },
+  {
+    q: 'কী কী তথ্য প্রয়োজন হয়?',
+    a: 'শুধুমাত্র আপনার সচল মোবাইল নাম্বার এবং জাতীয় পরিচয়পত্রের (NID) উভয় পাশের পরিষ্কার ছবি লাগবে।',
+  },
+  {
+    q: 'টাকা কীভাবে উত্তোলন করব?',
+    a: 'লোন অনুমোদিত হলে বিকাশ, নগদ বা রকেট একাউন্টের মাধ্যমে সহজেই ক্যাশ আউট করতে পারবেন।',
+  },
+];
 
 export default function HomePage() {
   const {
@@ -22,6 +48,7 @@ export default function HomePage() {
   } = useApp();
 
   const [isShowingBalance, setIsShowingBalance] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const balanceTimerRef = useRef(null);
 
   const sliderRef = useRef(null);
@@ -68,6 +95,12 @@ export default function HomePage() {
     }
   };
 
+  const handleMenuClick = (item) => {
+    if (item.action === 'cashout') handleCashoutClick();
+    else if (item.action === 'support') setCustomerCareOpen(true);
+    else navigate(item.page);
+  };
+
   const welcomeText =
     lang === 'en'
       ? 'Welcome to Smart Banking & Instant Loan Service!'
@@ -93,8 +126,9 @@ export default function HomePage() {
   const bankItems = getBankItems;
 
   return (
-    <div className="flex flex-col min-h-screen animate-fadeIn">
+    <div className="flex flex-col min-h-screen">
       <main className="text-center w-full mx-auto flex-1 bg-[#f4f5f7] pb-28">
+        {/* Floating Particles */}
         <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
           <i className="bx bxs-coin text-2xl text-primary-500/20 absolute top-[5%] left-[10%] floating-icon" />
           <i className="bx bx-shield-quarter text-xl text-emerald-500/20 absolute top-[8%] right-[15%] floating-icon-delay" />
@@ -106,6 +140,7 @@ export default function HomePage() {
           <i className="bx bx-trending-up text-3xl text-primary-500/10 absolute bottom-[12%] right-[30%] floating-icon-delay" />
         </div>
 
+        {/* Sticky Glassmorphism Header */}
         <section
           style={headerStyle}
           className="mb-3 sticky top-0 z-40 ios-glass-header rounded-b-3xl pb-6 pt-3 px-4 shadow-sm transition-all"
@@ -127,6 +162,7 @@ export default function HomePage() {
                   {currentUser?.name || 'Guest User'} <i className="bx bxs-badge-check text-primary-600" />
                 </div>
 
+                {/* bKash Style Balance Pill */}
                 <div className="mt-1">
                   <div
                     onClick={handleShowBalance}
@@ -180,12 +216,14 @@ export default function HomePage() {
               <i className="bx bxs-sparkles text-amber-500" /> {welcomeText}
             </h2>
 
+            {/* Right-to-Left News Ticker */}
             <div className="bg-primary-50/90 border-2 border-primary-200 rounded-2xl py-2.5 px-4 mb-5 ticker-wrapper shadow-inner">
               <div className="ticker-text text-sm sm:text-base font-extrabold text-primary-800 tracking-wide">
                 {tickerText}
               </div>
             </div>
 
+            {/* 12 Banks Grid */}
             <div className="grid grid-cols-3 gap-2.5">
               {bankItems.map((bank) => (
                 <div
@@ -201,64 +239,26 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-8 mb-7 px-2">
-              <button type="button" onClick={() => navigate('apply-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-sm border border-emerald-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-shield-plus text-3xl text-primary-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">লোন আবেদন</span>
-              </button>
-
-              <button type="button" onClick={handleCashoutClick} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-2xl shadow-sm border border-amber-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-shield-minus text-3xl text-amber-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">ক্যাশ আউট</span>
-              </button>
-
-              <button type="button" onClick={() => navigate('deposit-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-sm border border-emerald-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-wallet text-3xl text-primary-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">জমা দিন</span>
-              </button>
-
-              <button type="button" onClick={() => navigate('profile-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-2xl shadow-sm border border-amber-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-user-circle text-3xl text-amber-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">প্রোফাইল</span>
-              </button>
-
-              <button type="button" onClick={() => navigate('my-loans-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-2xl shadow-sm border border-amber-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-spreadsheet text-3xl text-amber-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">আমার লোন</span>
-              </button>
-
-              <button type="button" onClick={() => navigate('profile-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-sm border border-emerald-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-refresh text-3xl text-primary-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">হালনাগাদ</span>
-              </button>
-
-              <button type="button" onClick={() => setCustomerCareOpen(true)} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-2xl shadow-sm border border-amber-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-support text-3xl text-amber-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">যোগাযোগ</span>
-              </button>
-
-              <button type="button" onClick={() => navigate('about-page')} className="flex flex-col items-center group">
-                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-sm border border-emerald-200 group-hover:shadow-md group-hover:-translate-y-1 group-active:scale-95 transition-all duration-300 w-14 h-14 flex items-center justify-center">
-                  <i className="bx bx-info-circle text-3xl text-primary-600" />
-                </div>
-                <span className="text-[11px] mt-1.5 font-bold text-gray-800">সম্পর্কে</span>
-              </button>
+            {/* Unified Premium Color & Thick Border 8 Option Menu */}
+            <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-8 mb-7 px-1">
+              {MENU_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleMenuClick(item)}
+                  className="flex flex-col items-center group"
+                >
+                  <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
+                    <i className={`bx ${item.icon} text-3xl text-primary-700`} />
+                  </div>
+                  <span className="text-[11px] mt-1.5 font-extrabold text-gray-800 leading-tight">
+                    {item.label}
+                  </span>
+                </button>
+              ))}
             </div>
 
+            {/* Touch-Swipe Banner Slider */}
             <div className="mb-8">
               <div className="relative overflow-hidden group rounded-3xl shadow-md border-2 border-primary-600">
                 <div
@@ -315,7 +315,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mb-6 mt-4">
+            {/* Partners Marquee */}
+            <div className="mb-4 mt-4">
               <h3 className="text-lg font-bold text-gray-800 mb-4 border-b-2 border-primary-600 inline-block pb-1">
                 <i className="bx bx-check-shield text-primary-700" /> আমাদের বিশ্বস্ত পার্টনার
               </h3>
@@ -352,8 +353,95 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
+
+            {/* Customer Reviews with Cartoon Avatars (Male / Female) */}
+            <CustomerReviews variant="slider" />
+
+            {/* Trust & Security Badges Strip */}
+            <div className="mt-6 bg-primary-50/70 border-2 border-primary-200 rounded-2xl p-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                  <i className="bx bxs-zap text-2xl text-primary-600" />
+                  <span className="text-[11px] font-extrabold text-gray-800">দ্রুত অনুমোদন</span>
+                </div>
+                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                  <i className="bx bx-support text-2xl text-primary-600" />
+                  <span className="text-[11px] font-extrabold text-gray-800">২৪/৭ সাপোর্ট</span>
+                </div>
+                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                  <i className="bx bxs-lock-alt text-2xl text-primary-600" />
+                  <span className="text-[11px] font-extrabold text-gray-800">নিরাপদ তথ্য</span>
+                </div>
+                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                  <i className="bx bx-calendar-check text-2xl text-primary-600" />
+                  <span className="text-[11px] font-extrabold text-gray-800">সহজ কিস্তি</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Mini Guide & Quick Q&A Card */}
+            <div className="mt-6 bg-white rounded-2xl border-2 border-primary-100 p-4 text-left shadow-sm">
+              <h3 className="text-sm sm:text-base font-extrabold text-gray-900 mb-3 flex items-center gap-2">
+                <i className="bx bx-bulb text-primary-600 text-xl" /> কীভাবে মাত্র ৫ মিনিটে লোন নেবেন?
+              </h3>
+
+              <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                <div className="bg-primary-50/70 rounded-xl p-2.5 border border-primary-100">
+                  <div className="w-7 h-7 rounded-full bg-primary-600 text-white text-xs font-black flex items-center justify-center mx-auto mb-1">
+                    ১
+                  </div>
+                  <p className="text-[10px] font-bold text-gray-800 leading-tight">ব্যাংক ও এমাউন্ট নির্বাচন</p>
+                </div>
+                <div className="bg-primary-50/70 rounded-xl p-2.5 border border-primary-100">
+                  <div className="w-7 h-7 rounded-full bg-primary-600 text-white text-xs font-black flex items-center justify-center mx-auto mb-1">
+                    ২
+                  </div>
+                  <p className="text-[10px] font-bold text-gray-800 leading-tight">এনআইডি ও তথ্য যাচাই</p>
+                </div>
+                <div className="bg-primary-50/70 rounded-xl p-2.5 border border-primary-100">
+                  <div className="w-7 h-7 rounded-full bg-primary-600 text-white text-xs font-black flex items-center justify-center mx-auto mb-1">
+                    ৩
+                  </div>
+                  <p className="text-[10px] font-bold text-gray-800 leading-tight">ব্যালেন্স গ্রহণ করুন</p>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-gray-100 pt-3">
+                <p className="text-xs font-extrabold text-primary-700 mb-1 flex items-center gap-1">
+                  <i className="bx bx-help-circle text-base" /> সংক্ষিপ্ত প্রশ্ন-উত্তর
+                </p>
+                {QUICK_FAQS.map((item, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-gray-200 bg-gray-50/80 overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                        className="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-bold text-gray-800"
+                      >
+                        <span>{item.q}</span>
+                        <i
+                          className={`bx bx-chevron-down text-lg text-primary-600 transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-3.5 pb-3 text-[11px] text-gray-600 leading-relaxed border-t border-gray-100 pt-2">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
+          {/* Home Footer */}
           <footer className="w-full bg-white text-gray-800 pt-10 mt-8 text-left border-t-4 border-primary-600">
             <div className="max-w-xl mx-auto px-5 pb-8 grid grid-cols-1 sm:grid-cols-2 gap-7">
               <div className="space-y-3 sm:col-span-2">
@@ -423,8 +511,6 @@ export default function HomePage() {
           </footer>
         </div>
       </main>
-
-      <BottomNav />
     </div>
   );
 }
