@@ -1,0 +1,296 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body, p, h1, h2, h3, h4, h5, h6, span, div, input, button, select, textarea, a {
+  font-family: 'Noto Serif Bengali', serif !important;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+/* Marquee Animation CSS */
+.marquee-container {
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+.marquee-content {
+  display: flex;
+  animation: marquee-scroll 25s linear infinite;
+}
+.marquee-content-reverse {
+  display: flex;
+  animation: marquee-scroll-reverse 25s linear infinite;
+}
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes marquee-scroll-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* Right to Left Slow News Ticker Animation */
+.ticker-wrapper {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  position: relative;
+}
+.ticker-text {
+  display: inline-block;
+  padding-left: 100%;
+  animation: ticker-rtl 40s linear infinite;
+}
+.ticker-wrapper:hover .ticker-text {
+  animation-play-state: paused;
+}
+@keyframes ticker-rtl {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Floating 3D Bank Card & Connected Bottom Name Bar */
+.bank-floating-card {
+  box-shadow: 0 10px 24px -4px rgba(5, 150, 105, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+  border: 2px solid rgba(5, 150, 105, 0.35);
+  background: #ffffff;
+}
+.bank-logo-box {
+  width: 100%;
+  height: 55px;
+  overflow: hidden;
+  position: relative;
+  background: #ffffff;
+}
+.bank-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.bank-name-bar {
+  width: 100%;
+  padding: 5px 4px;
+  text-align: center;
+  background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 50%, #ecfdf5 100%);
+  border-top: 1.5px solid rgba(5, 150, 105, 0.25);
+  color: #065f46;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+/* Hide Scrollbar */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* iOS Glassmorphism Styles */
+.ios-glass-header {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(5, 150, 105, 0.15);
+}
+.ios-glass-nav {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Floating Icon & Auth Card Glassmorphism */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(6deg); }
+}
+.floating-icon {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+.floating-icon-delay {
+  animation: floatSlow 5s ease-in-out 1.5s infinite;
+}
+.auth-glass-card {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 20px 50px rgba(5, 150, 105, 0.14);
+}
+
+.gateway-radio:checked + div {
+  border: 2px solid #059669;
+  background-color: #ecfdf5;
+  transform: scale(1.05);
+}
+
+/* Spin Loader */
+.spin-loader {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e2e8f0;
+  border-top: 4px solid #059669;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Complete Dark Mode Styles */
+body.dark-mode,
+body.dark-mode main,
+body.dark-mode .bg-body,
+body.dark-mode .bg-\[\#f4f5f7\],
+body.dark-mode .bg-\[\#f4fbf8\] {
+  background-color: #0f111a !important;
+  color: #e5e7eb !important;
+}
+body.dark-mode .bg-white,
+body.dark-mode .bg-white\/90,
+body.dark-mode .bg-white\/95,
+body.dark-mode .auth-glass-card {
+  background-color: #1a1d2d !important;
+  color: #f3f4f6 !important;
+  border-color: #2e334d !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+body.dark-mode .from-\[\#ecfdf5\],
+body.dark-mode .via-\[\#f0fdf9\],
+body.dark-mode .to-\[\#f4f5f7\],
+body.dark-mode .from-emerald-50,
+body.dark-mode .to-emerald-100,
+body.dark-mode .from-amber-50,
+body.dark-mode .to-amber-100 {
+  background-image: linear-gradient(145deg, #1e2235, #161927) !important;
+  border-color: #2e334d !important;
+}
+body.dark-mode .bg-gray-50,
+body.dark-mode .bg-gray-50\/80,
+body.dark-mode .bg-gray-50\/50,
+body.dark-mode .bg-gray-100,
+body.dark-mode .bg-primary-50,
+body.dark-mode .bg-primary-50\/90,
+body.dark-mode .bg-primary-50\/70,
+body.dark-mode .bg-primary-50\/60,
+body.dark-mode .bg-primary-50\/50,
+body.dark-mode .bg-emerald-50,
+body.dark-mode .bg-amber-50,
+body.dark-mode .bg-indigo-50,
+body.dark-mode .bg-pink-50,
+body.dark-mode .bg-orange-50,
+body.dark-mode .bg-purple-50,
+body.dark-mode .bg-green-50,
+body.dark-mode .bg-red-50,
+body.dark-mode .bg-orange-100,
+body.dark-mode .bg-green-100,
+body.dark-mode .bg-primary-100 {
+  background-color: #23273b !important;
+  border-color: #363c59 !important;
+  color: #f3f4f6 !important;
+}
+body.dark-mode .text-gray-900,
+body.dark-mode .text-gray-800,
+body.dark-mode .text-gray-700,
+body.dark-mode .text-primary-900,
+body.dark-mode .text-primary-800,
+body.dark-mode .text-primary-700,
+body.dark-mode .text-emerald-900,
+body.dark-mode .text-emerald-800 {
+  color: #f8fafc !important;
+}
+body.dark-mode .text-gray-600,
+body.dark-mode .text-gray-500,
+body.dark-mode .text-gray-400,
+body.dark-mode .text-emerald-700 {
+  color: #94a3b8 !important;
+}
+body.dark-mode .border-gray-100,
+body.dark-mode .border-gray-200,
+body.dark-mode .border-gray-300,
+body.dark-mode .border-primary-100,
+body.dark-mode .border-primary-200,
+body.dark-mode .border-primary-300,
+body.dark-mode .border-emerald-200,
+body.dark-mode .border-amber-200,
+body.dark-mode .border-emerald-300,
+body.dark-mode .border-red-100 {
+  border-color: #2e334d !important;
+}
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #141724 !important;
+  color: #ffffff !important;
+  border-color: #383e5c !important;
+}
+body.dark-mode select option {
+  background-color: #1a1d2d !important;
+  color: #ffffff !important;
+}
+body.dark-mode .ios-glass-header,
+body.dark-mode .ios-glass-nav {
+  background: rgba(22, 25, 39, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.dark-mode .gateway-radio:checked + div {
+  border: 2px solid #10b981 !important;
+  background-color: #064e3b !important;
+}
+body.dark-mode .bank-floating-card {
+  background: #181b2a !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.65), 0 0 15px rgba(5, 150, 105, 0.22) !important;
+}
+body.dark-mode .bank-logo-box {
+  background: #0f111a !important;
+}
+body.dark-mode .bank-name-bar {
+  background: linear-gradient(90deg, #0f2922 0%, #13382e 50%, #0f2922 100%) !important;
+  border-top-color: rgba(16, 185, 129, 0.35) !important;
+  color: #a7f3d0 !important;
+}
+
+/* Admin Scrollbar */
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.admin-scroll::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+.admin-scroll::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+.admin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
