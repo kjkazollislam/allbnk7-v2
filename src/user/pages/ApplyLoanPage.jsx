@@ -91,7 +91,7 @@ export default function ApplyLoanPage() {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto ios-scroll px-4 py-6 flex justify-center">
+      <div className="flex-1 overflow-y-auto ios-scroll px-4 pt-6 pb-28 flex justify-center">
         <div className="w-full max-w-md bg-white shadow-xl rounded-2xl p-6 border-t-4 border-primary-700 h-fit">
           <h2 className="text-center text-xl font-bold text-gray-800 mb-6 flex justify-center items-center gap-2">
             <i className="bx bx-edit text-primary-700" /> লোন ফর্ম
