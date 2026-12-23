@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import BottomNav from '../components/BottomNav';
 import { BD_PHONE_REGEX, DEFAULT_USER_AVATAR } from '../../shared/helpers';
 
 export default function ProfilePage() {
@@ -395,7 +394,7 @@ export default function ProfilePage() {
         </button>
       </div>
 
-      <BottomNav />
+      
     </div>
   );
 }
