@@ -93,7 +93,7 @@ export default function InboxPage() {
         </div>
       </div>
 
-      <BottomNav />
+      
     </div>
   );
 }
