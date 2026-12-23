@@ -5,13 +5,15 @@ export default function BottomNav() {
   const { activePage, navigate, setQrOpen, unreadInboxCount } = useApp();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 ios-glass-nav z-50 rounded-t-3xl px-2 pb-1">
+    <nav className="fixed bottom-0 left-0 right-0 ios-glass-nav z-50 rounded-t-3xl px-2">
       <div className="max-w-xl mx-auto grid grid-cols-5 items-center text-xs text-gray-600">
         <button
           type="button"
           onClick={() => navigate('home-page')}
-          className={`py-2.5 flex flex-col items-center ${
-            activePage === 'home-page' ? 'text-primary-700 font-extrabold' : 'hover:text-primary-700 font-semibold'
+          className={`py-2.5 flex flex-col items-center transition-colors duration-200 ${
+            activePage === 'home-page'
+              ? 'text-primary-700 font-extrabold'
+              : 'hover:text-primary-700 font-semibold'
           }`}
         >
           <i className={`bx ${activePage === 'home-page' ? 'bxs-home' : 'bx-home'} text-2xl`} />
@@ -21,9 +23,13 @@ export default function BottomNav() {
         <button
           type="button"
           onClick={() => navigate('apply-page')}
-          className="py-2.5 flex flex-col items-center hover:text-primary-700 font-semibold"
+          className={`py-2.5 flex flex-col items-center transition-colors duration-200 ${
+            activePage === 'apply-page'
+              ? 'text-primary-700 font-extrabold'
+              : 'hover:text-primary-700 font-semibold'
+          }`}
         >
-          <i className="bx bx-money text-2xl" />
+          <i className={`bx ${activePage === 'apply-page' ? 'bxs-wallet' : 'bx-money'} text-2xl`} />
           <span className="text-[10px] mt-0.5">লোন</span>
         </button>
 
@@ -41,8 +47,10 @@ export default function BottomNav() {
         <button
           type="button"
           onClick={() => navigate('inbox-page')}
-          className={`py-2.5 flex flex-col items-center relative ${
-            activePage === 'inbox-page' ? 'text-primary-700 font-extrabold' : 'hover:text-primary-700 font-semibold'
+          className={`py-2.5 flex flex-col items-center relative transition-colors duration-200 ${
+            activePage === 'inbox-page'
+              ? 'text-primary-700 font-extrabold'
+              : 'hover:text-primary-700 font-semibold'
           }`}
         >
           <i className={`bx ${activePage === 'inbox-page' ? 'bxs-envelope' : 'bx-envelope'} text-2xl`} />
@@ -57,8 +65,10 @@ export default function BottomNav() {
         <button
           type="button"
           onClick={() => navigate('profile-page')}
-          className={`py-2.5 flex flex-col items-center ${
-            activePage === 'profile-page' ? 'text-primary-700 font-extrabold' : 'hover:text-primary-700 font-semibold'
+          className={`py-2.5 flex flex-col items-center transition-colors duration-200 ${
+            activePage === 'profile-page'
+              ? 'text-primary-700 font-extrabold'
+              : 'hover:text-primary-700 font-semibold'
           }`}
         >
           <i className={`bx ${activePage === 'profile-page' ? 'bxs-user' : 'bx-user'} text-2xl`} />
