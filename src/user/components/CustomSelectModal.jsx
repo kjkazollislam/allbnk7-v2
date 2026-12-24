@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { useApp } from '../context/AppContext';
 
 export default function CustomSelectModal({
   label,
   icon,
-  placeholder = 'নির্বাচন করুন',
+  placeholder,
   value,
   options = [],
   onChange,
 }) {
+  const { t } = useApp();
   const [open, setOpen] = useState(false);
+
+  const phText = placeholder || t.select;
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +41,7 @@ export default function CustomSelectModal({
               selectedOption ? 'text-gray-900 font-bold' : 'text-gray-400 font-medium'
             }`}
           >
-            {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption ? selectedOption.label : phText}
           </span>
         </div>
         <i className="bx bx-chevron-down text-2xl text-gray-500 shrink-0 ml-2" />
@@ -56,11 +60,10 @@ export default function CustomSelectModal({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-primary-50/70 shrink-0">
               <h3 className="text-sm sm:text-base font-extrabold text-primary-800 flex items-center gap-2">
                 {icon && <i className={`bx ${icon} text-xl text-primary-600`} />}
-                {label || placeholder}
+                {label || phText}
               </h3>
               <button
                 type="button"
@@ -71,7 +74,6 @@ export default function CustomSelectModal({
               </button>
             </div>
 
-            {/* Smooth Scrollable Options List */}
             <div className="flex-1 overflow-y-auto custom-scroll ios-scroll p-3 space-y-2">
               {options.map((opt) => {
                 const isSelected = String(opt.value) === String(value);
@@ -98,9 +100,8 @@ export default function CustomSelectModal({
               })}
             </div>
 
-            {/* Scroll Hint */}
             <div className="px-4 py-2 text-center text-[11px] text-gray-400 border-t border-gray-100 shrink-0 bg-gray-50/50">
-              সব অপশন দেখতে ওপরে-নিচে স্ক্রল করুন
+              {t.scrollHint}
             </div>
           </div>
         </div>
