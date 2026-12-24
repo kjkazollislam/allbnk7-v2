@@ -81,7 +81,38 @@ export function AppProvider({ children }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
-  // PWA Install App Popup State
+  // 1. Detect if currently running inside Standalone PWA App
+  const checkIsStandalone = () => {
+    if (typeof window === 'undefined') return false;
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true ||
+      document.referrer.includes('android-app://')
+    );
+  };
+  const [isStandalone, setIsStandalone] = useState(checkIsStandalone);
+
+  useEffect(() => {
+    const mql = window.matchMedia('(display-mode: standalone)');
+    const onChange = (e) => setIsStandalone(e.matches || window.navigator.standalone === true);
+    if (mql && mql.addEventListener) {
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    }
+  }, []);
+
+  // 2. Track if user has installed once from browser (to permanently silence intrusive popup)
+  const [hasInstalledOnce, setHasInstalledOnce] = useState(() => {
+    try {
+      return (
+        localStorage.getItem('pwa_installed_once') === 'true' ||
+        localStorage.getItem('pwa_installed_global') === 'true'
+      );
+    } catch {
+      return false;
+    }
+  });
+
   const [installPopupOpen, setInstallPopupOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(() => window.__deferredInstallPrompt || null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
@@ -171,11 +202,14 @@ export function AppProvider({ children }) {
 
   // Capture Chrome PWA Install Prompt & appinstalled events
   const markUserInstalled = useCallback(() => {
-    if (loggedPhone) {
-      try {
+    setHasInstalledOnce(true);
+    try {
+      localStorage.setItem('pwa_installed_once', 'true');
+      localStorage.setItem('pwa_installed_global', 'true');
+      if (loggedPhone) {
         localStorage.setItem('pwa_installed_user_' + loggedPhone, 'true');
-      } catch {}
-    }
+      }
+    } catch {}
     if (currentUser?.id) {
       update(ref(db, 'users/' + currentUser.id), { appInstalled: true }).catch(() => {});
     }
@@ -326,29 +360,15 @@ export function AppProvider({ children }) {
     [markAllNotificationsAsRead]
   );
 
-  // Standalone / Installed App Status Check
-  const isStandalone = useMemo(() => {
-    return (
-      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-      window.navigator.standalone === true ||
-      document.referrer.includes('android-app://')
-    );
-  }, []);
-
-  const isAppInstalled = useMemo(() => {
-    if (isStandalone) return true;
-    if (localStorage.getItem('pwa_installed_global') === 'true') return true;
-    if (loggedPhone && localStorage.getItem('pwa_installed_user_' + loggedPhone) === 'true') return true;
-    if (currentUser?.appInstalled === true) return true;
-    return false;
-  }, [isStandalone, loggedPhone, currentUser]);
-
-  // Force Install App Popup on every new browser visit if user has NOT installed the app
+  // AUTOMATIC INSTALL POPUP LOGIC:
+  // 1. Inside Standalone App => NEVER show popup!
+  // 2. Already installed once => NEVER show popup!
+  // 3. User in browser who hasn't installed => Prompts each new session on Home page
   useEffect(() => {
+    if (isStandalone) return;
+    if (hasInstalledOnce) return;
     if (!loggedPhone || activePage !== 'home-page' || !currentUser) return;
-    if (isAppInstalled) return;
 
-    // Session-based check: prompts again whenever user returns after closing browser
     const sessionKey = 'session_install_shown_' + loggedPhone;
     if (sessionStorage.getItem(sessionKey) !== 'true') {
       sessionStorage.setItem(sessionKey, 'true');
@@ -358,7 +378,7 @@ export function AppProvider({ children }) {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [loggedPhone, activePage, currentUser, isAppInstalled]);
+  }, [isStandalone, hasInstalledOnce, loggedPhone, activePage, currentUser]);
 
   const triggerInstallApp = useCallback(async () => {
     const promptEvt = deferredPrompt || window.__deferredInstallPrompt;
@@ -374,9 +394,11 @@ export function AppProvider({ children }) {
         }
       } catch {
         setShowInstallGuide(true);
+        setInstallPopupOpen(true);
       }
     } else {
       setShowInstallGuide(true);
+      setInstallPopupOpen(true);
     }
   }, [deferredPrompt, markUserInstalled]);
 
@@ -426,11 +448,6 @@ export function AppProvider({ children }) {
   }, []);
 
   const handleUserLogout = useCallback(() => {
-    if (loggedPhone) {
-      localStorage.removeItem('login_install_shown_' + loggedPhone);
-      localStorage.removeItem('login_video_shown_' + loggedPhone);
-      localStorage.removeItem('first_video_shown_' + loggedPhone);
-    }
     localStorage.removeItem('logged_user_phone');
     localStorage.removeItem('active_app_page');
     setLoggedPhone('');
@@ -438,7 +455,7 @@ export function AppProvider({ children }) {
     setUserLoans([]);
     setInstallPopupOpen(false);
     navigate('login-page');
-  }, [navigate, loggedPhone]);
+  }, [navigate]);
 
   const selectBankAndNavigate = useCallback(
     (bankName, pageId = 'apply-page') => {
@@ -534,14 +551,13 @@ export function AppProvider({ children }) {
     qrOpen,
     setQrOpen,
     isStandalone,
-    isAppInstalled,
+    hasInstalledOnce,
     installPopupOpen,
+    setInstallPopupOpen,
     showInstallGuide,
     triggerInstallApp,
     skipInstallPopup,
     confirmManualInstalled,
-    firstVideoOpen: false,
-    setFirstVideoOpen: () => {},
     handleUserLogout,
     openWhatsApp,
     openLiveChat,
