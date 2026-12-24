@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import CustomSelectModal from '../components/CustomSelectModal';
 import { BD_PHONE_REGEX } from '../../shared/helpers';
 
 export default function RegisterPage() {
-  const { brandName, appLogo, navigate, showPopup, showSpinner, setLoggedPhone, firebaseActions } = useApp();
+  const { brandName, appLogo, navigate, showPopup, showSpinner, setLoggedPhone, firebaseActions, t } = useApp();
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState('');
@@ -12,28 +13,34 @@ export default function RegisterPage() {
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const genderOptions = [
+    { value: 'Male', label: t.aMale },
+    { value: 'Female', label: t.aFemale },
+    { value: 'Other', label: t.aOther },
+  ];
+
   const handleRegistration = async (e) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
 
     if (!cleanName || !gender || !cleanPhone || !pass) {
-      showPopup('সতর্কতা', 'অনুগ্রহ করে ফর্মের সমস্ত তথ্য সঠিকভাবে পূরণ করুন।', 'error');
+      showPopup(t.warning, t.aFillAll, 'error');
       return;
     }
 
     if (!agreedTerms) {
-      showPopup('সতর্কতা', 'অনুগ্রহ করে ওয়েবসাইটের টার্মস অ্যান্ড কন্ডিশন ও নীতিমালায় টিক দিন।', 'error');
+      showPopup(t.warning, t.aTickTerms, 'error');
       return;
     }
 
     if (!BD_PHONE_REGEX.test(cleanPhone)) {
-      showPopup('ত্রুটি!', 'অনুগ্রহ করে সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নাম্বার প্রদান করুন।', 'error');
+      showPopup(t.error, t.aInvalidPhone, 'error');
       return;
     }
 
     if (pass.length < 6) {
-      showPopup('ত্রুটি!', 'পাসওয়ার্ড সর্বনিম্ন ৬ অক্ষরের হতে হবে।', 'error');
+      showPopup(t.error, t.aShortPass, 'error');
       return;
     }
 
@@ -41,11 +48,7 @@ export default function RegisterPage() {
     try {
       const existingUser = await firebaseActions.findUserByPhone(cleanPhone);
       if (existingUser) {
-        showPopup(
-          'সতর্কতা!',
-          'এই মোবাইল নাম্বারটি দিয়ে ইতোমধ্যে একাউন্ট খোলা হয়েছে। অনুগ্রহ করে লগইন করুন।',
-          'error'
-        );
+        showPopup(t.warning, t.aPhoneExists, 'error');
         return;
       }
 
@@ -62,12 +65,12 @@ export default function RegisterPage() {
       showSpinner(() => {
         localStorage.setItem('logged_user_phone', cleanPhone);
         setLoggedPhone(cleanPhone);
-        showPopup('অভিনন্দন!', 'আপনার একাউন্ট সফলভাবে তৈরি হয়েছে!', 'success', () => {
+        showPopup(t.aRegOkTitle, t.aRegOkMsg, 'success', () => {
           navigate('home-page');
         });
       });
     } catch {
-      showPopup('সংযোগ ত্রুটি!', 'রেজিস্ট্রেশন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।', 'error');
+      showPopup(t.connErrorTitle, t.connErrorMsg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -75,7 +78,6 @@ export default function RegisterPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-[#ecfdf5] via-[#f0fdf9] to-[#f4f5f7] relative overflow-hidden animate-fadeIn">
-      {/* Floating Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <i className="bx bxs-coin text-2xl text-primary-500/20 absolute top-[5%] left-[10%] floating-icon" />
         <i className="bx bx-shield-quarter text-xl text-emerald-500/20 absolute top-[8%] right-[15%] floating-icon-delay" />
@@ -85,7 +87,7 @@ export default function RegisterPage() {
         <i className="bx bxs-wallet text-xl text-blue-500/20 absolute bottom-[10%] right-[8%] floating-icon-delay" />
       </div>
 
-      <header className="w-full ios-glass-header sticky top-0 z-50 px-4 md:px-12 py-3.5 flex items-center justify-between">
+      <header className="w-full ios-glass-header sticky top-0 z-50 px-4 md:px-12 pb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('landing-page')}>
           <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center p-1 shadow-md">
             <img src={appLogo} className="w-full h-full object-contain rounded-lg" alt="Logo" />
@@ -98,14 +100,14 @@ export default function RegisterPage() {
             onClick={() => navigate('landing-page')}
             className="px-3.5 py-2 rounded-xl font-bold text-xs text-gray-700 bg-gray-100 hover:bg-gray-200 transition-all"
           >
-            <i className="bx bx-home" /> হোম
+            <i className="bx bx-home" /> {t.aHome}
           </button>
           <button
             type="button"
             onClick={() => navigate('login-page')}
             className="px-4 py-2 rounded-xl font-bold text-xs text-primary-700 bg-primary-50 border border-primary-200 hover:bg-primary-100 transition-all"
           >
-            লগইন করুন
+            {t.lLogin}
           </button>
         </div>
       </header>
@@ -124,21 +126,21 @@ export default function RegisterPage() {
           <form onSubmit={handleRegistration} className="pt-10" autoComplete="off">
             <div className="text-center mb-6">
               <span className="inline-block bg-primary-50 text-primary-700 text-[11px] font-extrabold px-3 py-1 rounded-full border border-primary-100 mb-2">
-                স্মার্ট ডিজিটাল ব্যাংকিং
+                {t.aRegBadge}
               </span>
-              <h2 className="text-2xl font-extrabold text-gray-900">নতুন একাউন্ট তৈরি করুন</h2>
-              <p className="text-xs text-gray-500 mt-1">সঠিক তথ্য দিয়ে নিচের ফর্মটি পূরণ করুন</p>
+              <h2 className="text-2xl font-extrabold text-gray-900">{t.aRegTitle}</h2>
+              <p className="text-xs text-gray-500 mt-1">{t.aRegSub}</p>
             </div>
 
             <div className="mb-3.5 text-left">
-              <label className="block text-xs text-gray-700 mb-1 font-bold">পুরো নাম</label>
+              <label className="block text-xs text-gray-700 mb-1 font-bold">{t.aName}</label>
               <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-white/90 shadow-sm">
                 <span className="pl-3.5 text-primary-600"><i className="bx bx-user text-xl" /></span>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="আপনার নাম লিখুন"
+                  placeholder={t.aNamePh}
                   required
                   minLength={3}
                   className="w-full px-3 py-3.5 outline-none text-gray-800 text-sm bg-transparent font-medium"
@@ -146,33 +148,26 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="mb-3.5 text-left">
-              <label className="block text-xs text-gray-700 mb-1 font-bold">লিঙ্গ (Gender)</label>
-              <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-white/90 shadow-sm">
-                <span className="pl-3.5 text-primary-600"><i className="bx bx-male-female text-xl" /></span>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  required
-                  className="w-full px-3 py-3.5 outline-none text-gray-800 text-sm bg-transparent font-medium"
-                >
-                  <option value="" disabled>নির্বাচন করুন</option>
-                  <option value="Male">পুরুষ</option>
-                  <option value="Female">মহিলা</option>
-                  <option value="Other">অন্যান্য</option>
-                </select>
-              </div>
+            <div className="mb-3.5">
+              <CustomSelectModal
+                label={t.aGender}
+                icon="bx-male-female"
+                placeholder={t.select}
+                value={gender}
+                options={genderOptions}
+                onChange={setGender}
+              />
             </div>
 
             <div className="mb-3.5 text-left">
-              <label className="block text-xs text-gray-700 mb-1 font-bold">মোবাইল নাম্বার</label>
+              <label className="block text-xs text-gray-700 mb-1 font-bold">{t.aPhone}</label>
               <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-white/90 shadow-sm">
                 <span className="pl-3.5 text-primary-600"><i className="bx bx-phone text-xl" /></span>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="যেমন: 017XXXXXXXX"
+                  placeholder={t.aPhonePh}
                   required
                   className="w-full px-3 py-3.5 outline-none text-gray-800 text-sm bg-transparent font-medium"
                 />
@@ -180,14 +175,14 @@ export default function RegisterPage() {
             </div>
 
             <div className="mb-4 text-left">
-              <label className="block text-xs text-gray-700 mb-1 font-bold">পাসওয়ার্ড</label>
+              <label className="block text-xs text-gray-700 mb-1 font-bold">{t.aPass}</label>
               <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-white/90 shadow-sm">
                 <span className="pl-3.5 text-primary-600"><i className="bx bx-lock-alt text-xl" /></span>
                 <input
                   type="password"
                   value={pass}
                   onChange={(e) => setPass(e.target.value)}
-                  placeholder="পাসওয়ার্ড তৈরি করুন (সর্বনিম্ন ৬ অক্ষর)"
+                  placeholder={t.aPassMinPh}
                   required
                   minLength={6}
                   className="w-full px-3 py-3.5 outline-none text-gray-800 text-sm bg-transparent font-medium"
@@ -195,7 +190,6 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Clean Terms & Conditions Checkbox (No Fake Cloudflare Verification) */}
             <div className="mb-5 flex justify-center">
               <label className="flex items-center gap-3 border border-primary-200 rounded-2xl px-4 py-3 bg-primary-50/70 cursor-pointer w-full hover:bg-primary-50 transition-colors select-none">
                 <input
@@ -205,7 +199,7 @@ export default function RegisterPage() {
                   className="w-5 h-5 accent-primary-600 rounded cursor-pointer"
                 />
                 <span className="text-xs text-gray-800 font-bold flex-1 text-left">
-                  আমি ওয়েবসাইটের টার্মস অ্যান্ড কন্ডিশন ও নীতিমালা মেনে নিলাম
+                  {t.aTerms}
                 </span>
                 <i
                   className={`bx text-2xl transition-transform ${
@@ -222,17 +216,17 @@ export default function RegisterPage() {
                 !agreedTerms || submitting ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-xl active:scale-95'
               }`}
             >
-              <i className="bx bx-user-plus text-xl" /> {submitting ? 'অপেক্ষা করুন...' : 'রেজিস্ট্রেশন সম্পন্ন করুন'}
+              <i className="bx bx-user-plus text-xl" /> {submitting ? t.wait : t.aRegBtn}
             </button>
 
             <p className="mt-5 text-center text-xs text-gray-600">
-              আগে থেকে একাউন্ট আছে?{' '}
+              {t.aHaveAcc}{' '}
               <button
                 type="button"
                 onClick={() => navigate('login-page')}
                 className="text-primary-700 hover:underline font-extrabold"
               >
-                লগইন করুন
+                {t.lLogin}
               </button>
             </p>
           </form>
