@@ -1,14 +1,21 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import { BD_PHONE_REGEX } from '../../shared/helpers';
+import CustomSelectModal from '../components/CustomSelectModal';
+import { BD_PHONE_REGEX, parseAmountToNumber } from '../../shared/helpers';
 
 const PACKAGE_AMOUNTS = [
   5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 70000, 80000,
   100000, 150000, 200000, 250000, 300000, 400000, 500000,
 ];
 
+const WITHDRAW_METHOD_OPTIONS = [
+  { value: 'bKash', label: 'bKash (বিকাশ)' },
+  { value: 'Nagad', label: 'Nagad (নগদ)' },
+  { value: 'Rocket', label: 'Rocket (রকেট)' },
+];
+
 export default function CashoutPage() {
-  const { settings, currentUser, userBalance, navigate, showPopup, firebaseActions } = useApp();
+  const { settings, currentUser, userLoans, userBalance, navigate, showPopup, firebaseActions } = useApp();
 
   const [step, setStep] = useState(0); // 0=Main, 1=Package, 2=Payment, 3=Success
   const [cashoutAmount, setCashoutAmount] = useState('');
@@ -28,8 +35,7 @@ export default function CashoutPage() {
     return PACKAGE_AMOUNTS.map((amt) => {
       const fee = Math.ceil(amt * (verifyPercent / 100));
       return {
-        value: amt,
-        fee,
+        value: String(amt),
         label: `${amt.toLocaleString('bn-BD')} টাকা (সঞ্চয় জমা: ৳${fee.toLocaleString('bn-BD')})`,
       };
     });
@@ -46,6 +52,19 @@ export default function CashoutPage() {
 
   const activeVerifyInfo = verifyGatewayInfo[verifyMethod] || verifyGatewayInfo.bKash;
 
+  // Find user's latest approved loan (fallback to latest loan) for default savings package
+  const getDefaultLoanPackage = () => {
+    const onlyLoans = (userLoans || []).filter((l) => !l.type || l.type === 'LOAN');
+    const latestApproved = onlyLoans.find((l) => l.status === 'এপ্রুভড');
+    const target = latestApproved || onlyLoans[0];
+    if (!target || !target.amount) return '';
+    const loanNum = parseAmountToNumber(target.amount);
+    if (PACKAGE_AMOUNTS.includes(loanNum)) {
+      return String(loanNum);
+    }
+    return '';
+  };
+
   const handleCashoutBack = () => {
     if (step === 3) {
       setStep(0);
@@ -56,6 +75,12 @@ export default function CashoutPage() {
       setStep(0);
     } else {
       navigate('home-page');
+    }
+  };
+
+  const handleAllAmount = () => {
+    if (userBalance > 0) {
+      setCashoutAmount(String(userBalance));
     }
   };
 
@@ -72,12 +97,22 @@ export default function CashoutPage() {
       showPopup('ব্যালেন্স অপর্যাপ্ত', `আপনার কাছে সর্বোচ্চ ৳ ${userBalance.toLocaleString('bn-BD')} তোলার ব্যালেন্স রয়েছে।`, 'error');
       return;
     }
+    if (!cashoutMethod) {
+      showPopup('সতর্কতা', 'অনুগ্রহ করে উত্তোলনের মাধ্যম (বিকাশ/নগদ/রকেট) নির্বাচন করুন।', 'error');
+      return;
+    }
     if (!BD_PHONE_REGEX.test(num)) {
       showPopup('ত্রুটি', 'সঠিক মোবাইল নাম্বার প্রদান করুন।', 'error');
       return;
     }
 
     setVerifyPhone(num);
+    setVerifyMethod(cashoutMethod);
+    // Pre-select the user's loan package by default (user can freely change it)
+    const defaultPkg = getDefaultLoanPackage();
+    if (defaultPkg) {
+      setVerifyPackage(defaultPkg);
+    }
     setStep(1);
     window.scrollTo(0, 0);
   };
@@ -128,6 +163,7 @@ export default function CashoutPage() {
 
       setSubmittedTrx(cleanTrx);
       setCashoutAmount('');
+      setCashoutMethod('');
       setCashoutNumber('');
       setVerifyTrx('');
       setStep(3);
@@ -147,8 +183,11 @@ export default function CashoutPage() {
     : 'https://www.youtube.com';
 
   return (
-    <div className="flex flex-col bg-[#f4f5f7] min-h-screen pb-24 animate-fadeIn">
-      <div className="w-full bg-primary-800 text-white px-4 py-4 flex items-center justify-between shadow-md sticky top-0 z-50">
+    <div className="flex flex-col bg-[#f4f5f7] min-h-screen pb-32 animate-fadeIn">
+      <div
+        className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md sticky top-0 z-40"
+        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
+      >
         <button type="button" onClick={handleCashoutBack}>
           <i className="bx bx-arrow-back text-2xl" />
         </button>
@@ -176,60 +215,57 @@ export default function CashoutPage() {
             </div>
           </div>
 
-          <form onSubmit={handleInitCashout} className="space-y-4 text-left">
+          <form onSubmit={handleInitCashout} className="space-y-4 text-left bg-white p-5 rounded-2xl shadow-md border border-gray-100">
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">উত্তোলনের পরিমাণ লিখুন</label>
-              <div className="relative border border-gray-300 rounded-xl overflow-hidden focus-within:border-primary-700 bg-white">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-700"><i className="bx bx-money" /></span>
+              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">উত্তোলনের পরিমাণ লিখুন</label>
+              <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 pr-2 shadow-sm">
+                <span className="pl-4 text-primary-600"><i className="bx bx-money text-xl" /></span>
                 <input
                   type="number"
                   value={cashoutAmount}
                   onChange={(e) => setCashoutAmount(e.target.value)}
                   placeholder="যেমন: ১০০০"
                   required
-                  className="w-full pl-10 pr-4 py-3 text-sm outline-none font-bold text-gray-800 bg-transparent"
+                  className="w-full px-3 py-3.5 text-sm outline-none font-bold text-gray-800 bg-transparent"
                 />
-              </div>
-              <p className="text-[10px] text-primary-600 font-bold mt-1 italic">Minimum withdraw 500 BDT</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">উত্তোলনের মাধ্যম</label>
-              <div className="relative border border-gray-300 rounded-xl overflow-hidden focus-within:border-primary-700 bg-white">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-700"><i className="bx bx-transfer-alt" /></span>
-                <select
-                  value={cashoutMethod}
-                  onChange={(e) => setCashoutMethod(e.target.value)}
-                  required
-                  className="w-full pl-10 pr-4 py-3 text-sm outline-none font-medium bg-transparent appearance-none"
+                <button
+                  type="button"
+                  onClick={handleAllAmount}
+                  className="shrink-0 bg-primary-700 hover:bg-primary-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition-all"
                 >
-                  <option value="" disabled>নির্বাচন করুন</option>
-                  <option value="bKash">bKash (বিকাশ)</option>
-                  <option value="Nagad">Nagad (নগদ)</option>
-                  <option value="Rocket">Rocket (রকেট)</option>
-                </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"><i className="bx bx-chevron-down text-xl" /></span>
+                  অল
+                </button>
               </div>
+              <p className="text-[10.5px] text-primary-600 font-bold mt-1.5 italic">Minimum withdraw 500 BDT</p>
             </div>
 
+            <CustomSelectModal
+              label="উত্তোলনের মাধ্যম"
+              icon="bx-transfer-alt"
+              placeholder="নির্বাচন করুন"
+              value={cashoutMethod}
+              options={WITHDRAW_METHOD_OPTIONS}
+              onChange={setCashoutMethod}
+            />
+
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">একাউন্ট/নম্বর</label>
-              <div className="relative border border-gray-300 rounded-xl overflow-hidden focus-within:border-primary-700 bg-white">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-700"><i className="bx bx-user-pin" /></span>
+              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">একাউন্ট/নম্বর</label>
+              <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600"><i className="bx bx-user-pin text-xl" /></span>
                 <input
                   type="tel"
                   value={cashoutNumber}
                   onChange={(e) => setCashoutNumber(e.target.value)}
                   placeholder="01XXXXXXXXX"
                   required
-                  className="w-full pl-10 pr-4 py-3 text-sm outline-none bg-transparent"
+                  className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-primary-800 hover:bg-primary-900 text-white font-bold py-3.5 rounded-xl shadow-md mt-6 active:scale-95 transition-transform flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-primary-800 to-primary-600 text-white font-bold py-3.5 rounded-2xl shadow-md mt-4 active:scale-95 transition-transform flex items-center justify-center gap-2"
             >
               <i className="bx bx-save text-xl" /> উত্তোলন করুন
             </button>
@@ -272,35 +308,31 @@ export default function CashoutPage() {
               </p>
             </div>
 
-            <form onSubmit={goToStep2} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 text-left">
-              <p className="text-sm font-bold text-gray-600 mb-4">সঞ্চয় জমা করার জন্য আপনার প্যাকেজটি সিলেক্ট করুন এবং মোবাইল নম্বর দিন।</p>
+            <form onSubmit={goToStep2} className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 text-left space-y-4">
+              <p className="text-sm font-bold text-gray-600">
+                সঞ্চয় জমা করার জন্য আপনার প্যাকেজটি সিলেক্ট করুন এবং মোবাইল নম্বর দিন।
+              </p>
 
-              <div className="mb-4">
-                <label className="block text-xs font-bold text-gray-600 mb-1">আপনার লোন / সঞ্চয় প্যাকেজ সিলেক্ট করুন</label>
-                <select
-                  value={verifyPackage}
-                  onChange={(e) => setVerifyPackage(e.target.value)}
-                  required
-                  className="w-full border-2 border-primary-600 rounded-xl px-4 py-3 outline-none bg-white font-bold text-gray-800 appearance-none"
-                >
-                  <option value="" disabled>-- বেছে নিন --</option>
-                  {packageOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelectModal
+                label="আপনার লোন / সঞ্চয় প্যাকেজ সিলেক্ট করুন"
+                icon="bx-wallet"
+                placeholder="-- বেছে নিন --"
+                value={verifyPackage}
+                options={packageOptions}
+                onChange={setVerifyPackage}
+              />
 
-              <div className="mb-5">
-                <label className="block text-xs font-bold text-gray-600 mb-1">মোবাইল নম্বর</label>
-                <div className="relative border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><i className="bx bx-phone-call" /></span>
+              <div>
+                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">মোবাইল নম্বর</label>
+                <div className="relative border border-gray-200 rounded-2xl overflow-hidden bg-gray-50 focus-within:ring-2 focus-within:ring-primary-600">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600"><i className="bx bx-phone-call text-xl" /></span>
                   <input
                     type="tel"
                     value={verifyPhone}
                     onChange={(e) => setVerifyPhone(e.target.value)}
                     placeholder="01XXXXXXXXX"
                     required
-                    className="w-full pl-10 pr-4 py-3 text-sm outline-none bg-transparent font-medium"
+                    className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
                   />
                 </div>
               </div>
@@ -308,7 +340,7 @@ export default function CashoutPage() {
               <button
                 type="submit"
                 disabled={!step1Valid}
-                className={`w-full font-bold py-3.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 ${
+                className={`w-full font-bold py-3.5 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 ${
                   step1Valid
                     ? 'bg-primary-800 hover:bg-primary-900 text-white cursor-pointer active:scale-95'
                     : 'bg-gray-400 text-white cursor-not-allowed'
@@ -364,7 +396,7 @@ export default function CashoutPage() {
                     type="button"
                     onClick={() => setVerifyMethod(m.id)}
                     className={`py-3 bg-white rounded-xl font-bold shadow-sm transition-all text-sm hover:-translate-y-1 ${
-                      verifyMethod === m.id ? 'border-2 border-primary-600 text-gray-700' : 'border border-gray-200 text-gray-500'
+                      verifyMethod === m.id ? 'border-2 border-primary-600 text-gray-800' : 'border border-gray-200 text-gray-500'
                     }`}
                   >
                     {m.label}
@@ -400,7 +432,7 @@ export default function CashoutPage() {
                 onChange={(e) => setVerifyTrx(e.target.value)}
                 placeholder="TrxID এখানে লিখুন"
                 required
-                className="w-full bg-gray-100 border border-gray-200 rounded-xl p-4 outline-none font-bold text-gray-700 mb-6 uppercase text-center tracking-widest focus:border-primary-600 focus:bg-white transition-colors"
+                className="w-full bg-white border border-gray-200 rounded-xl p-4 outline-none font-bold text-gray-700 mb-6 uppercase text-center tracking-widest focus:border-primary-600 transition-colors"
               />
 
               <button
