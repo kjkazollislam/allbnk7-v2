@@ -18,9 +18,7 @@ export default function BottomNav() {
 
   const tabClass = (isActive) =>
     `py-1.5 px-1 rounded-full flex flex-col items-center justify-center transition-all duration-200 border-2 border-transparent ${
-      isActive
-        ? 'liquid-tab-active text-primary-800 dark:text-emerald-300 font-extrabold'
-        : 'text-gray-800/90 hover:text-primary-700 font-semibold'
+      isActive ? 'liquid-tab-active font-extrabold' : 'liquid-tab-inactive font-bold'
     }`;
 
   return (
@@ -56,7 +54,7 @@ export default function BottomNav() {
             >
               <i className="bx bx-qr-scan text-2xl" />
             </button>
-            <span className="text-[9.5px] font-extrabold text-primary-900 mt-0.5 leading-tight drop-shadow-sm whitespace-nowrap">
+            <span className="nav-qr-label text-[9.5px] font-extrabold mt-0.5 leading-tight whitespace-nowrap">
               বাংলা কিউআর
             </span>
           </div>
