@@ -140,10 +140,10 @@ export default function HomePage() {
           <i className="bx bx-trending-up text-3xl text-primary-500/10 absolute bottom-[12%] right-[30%] floating-icon-delay" />
         </div>
 
-        {/* Sticky Glassmorphism Header */}
+        {/* Plate 1: Sticky Full-Width Header */}
         <section
           style={headerStyle}
-          className="mb-3 sticky top-0 z-40 ios-glass-header rounded-b-3xl pb-6 pt-3 px-4 shadow-sm transition-all"
+          className="mb-3 sticky top-0 z-40 ios-glass-header pb-5 pt-3 px-4 shadow-sm transition-all w-full"
         >
           <div className="max-w-xl mx-auto flex items-center justify-between">
             <div className="flex items-center space-x-3 text-left">
@@ -210,56 +210,62 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className="max-w-xl mx-auto">
-          <div className="bg-white mx-4 mt-2 relative z-10 rounded-3xl shadow-md border border-gray-100 p-4 mb-6">
-            <h2 className="text-base sm:text-lg font-extrabold text-primary-700 mb-2 flex items-center justify-center gap-1.5">
-              <i className="bx bxs-sparkles text-amber-500" /> {welcomeText}
-            </h2>
+        {/* Full-Width Section Plates Container */}
+        <div className="w-full space-y-3 relative z-10">
+          {/* Plate 2: Welcome, Ticker, 12 Banks & 8 Option Menu */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm py-5">
+            <div className="max-w-xl mx-auto px-4">
+              <h2 className="text-base sm:text-lg font-extrabold text-primary-700 mb-2.5 flex items-center justify-center gap-1.5">
+                <i className="bx bxs-sparkles text-amber-500" /> {welcomeText}
+              </h2>
 
-            {/* Right-to-Left News Ticker */}
-            <div className="bg-primary-50/90 border-2 border-primary-200 rounded-2xl py-2.5 px-4 mb-5 ticker-wrapper shadow-inner">
-              <div className="ticker-text text-sm sm:text-base font-extrabold text-primary-800 tracking-wide">
-                {tickerText}
+              {/* Right-to-Left News Ticker */}
+              <div className="bg-primary-50/90 border-2 border-primary-200 rounded-2xl py-2.5 px-4 mb-5 ticker-wrapper shadow-inner">
+                <div className="ticker-text text-sm sm:text-base font-extrabold text-primary-800 tracking-wide">
+                  {tickerText}
+                </div>
+              </div>
+
+              {/* 12 Banks Grid */}
+              <div className="grid grid-cols-3 gap-2.5">
+                {bankItems.map((bank) => (
+                  <div
+                    key={bank.key}
+                    onClick={() => selectBankAndNavigate(bank.name, 'apply-page')}
+                    className="bank-floating-card rounded-2xl overflow-hidden cursor-pointer flex flex-col active:scale-95 transition-transform"
+                  >
+                    <div className="bank-logo-box">
+                      <img src={bank.logo} alt={bank.name} loading="lazy" />
+                    </div>
+                    <div className="bank-name-bar truncate">{bank.name}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Unified Premium Color & Thick Border 8 Option Menu */}
+              <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-7 px-1">
+                {MENU_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleMenuClick(item)}
+                    className="flex flex-col items-center group"
+                  >
+                    <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
+                      <i className={`bx ${item.icon} text-3xl text-primary-700`} />
+                    </div>
+                    <span className="text-[11px] mt-1.5 font-extrabold text-gray-800 leading-tight">
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
+          </section>
 
-            {/* 12 Banks Grid */}
-            <div className="grid grid-cols-3 gap-2.5">
-              {bankItems.map((bank) => (
-                <div
-                  key={bank.key}
-                  onClick={() => selectBankAndNavigate(bank.name, 'apply-page')}
-                  className="bank-floating-card rounded-2xl overflow-hidden cursor-pointer flex flex-col active:scale-95 transition-transform"
-                >
-                  <div className="bank-logo-box">
-                    <img src={bank.logo} alt={bank.name} loading="lazy" />
-                  </div>
-                  <div className="bank-name-bar truncate">{bank.name}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* Unified Premium Color & Thick Border 8 Option Menu */}
-            <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-8 mb-7 px-1">
-              {MENU_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleMenuClick(item)}
-                  className="flex flex-col items-center group"
-                >
-                  <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
-                    <i className={`bx ${item.icon} text-3xl text-primary-700`} />
-                  </div>
-                  <span className="text-[11px] mt-1.5 font-extrabold text-gray-800 leading-tight">
-                    {item.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Touch-Swipe Banner Slider */}
-            <div className="mb-8 -mx-6">
+          {/* Plate 3: Full-Width 16:9 Banner Slider */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm py-3">
+            <div className="max-w-xl mx-auto px-2">
               <div className="relative w-full aspect-video overflow-hidden rounded-xl shadow-md border border-primary-500/40 bg-gray-900">
                 <div
                   ref={sliderRef}
@@ -314,14 +320,18 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+          </section>
 
-            {/* Partners Marquee */}
-            <div className="mb-4 mt-4">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 border-b-2 border-primary-600 inline-block pb-1">
+          {/* Plate 4: Trusted Partners Marquee */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm py-5">
+            <div className="max-w-xl mx-auto px-4 mb-3">
+              <h3 className="text-lg font-bold text-gray-800 border-b-2 border-primary-600 inline-block pb-1">
                 <i className="bx bx-check-shield text-primary-700" /> আমাদের বিশ্বস্ত পার্টনার
               </h3>
+            </div>
 
-              <div className="marquee-container bg-white py-3 rounded-t-2xl border-t border-l border-r border-gray-200">
+            <div className="w-full">
+              <div className="marquee-container bg-white py-3 border-t border-gray-100">
                 {[0, 1].map((dup) => (
                   <div key={dup} className="marquee-content gap-4 px-2">
                     <div className="bg-gray-50 px-3 py-1.5 rounded-lg font-bold text-pink-600 border border-gray-100 shadow-sm flex items-center gap-1"><i className="bx bx-wallet-alt" /> bKash</div>
@@ -337,7 +347,7 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="marquee-container bg-white py-3 rounded-b-2xl border border-gray-200 shadow-sm">
+              <div className="marquee-container bg-white py-3 border-t border-b border-gray-100">
                 {[0, 1].map((dup) => (
                   <div key={dup} className="marquee-content-reverse gap-4 px-2">
                     <div className="bg-gray-50 px-3 py-1.5 rounded-lg font-bold text-blue-500 border border-gray-100 shadow-sm flex items-center gap-1"><i className="bx bx-wifi" /> Grameenphone</div>
@@ -353,34 +363,44 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
+          </section>
 
-            {/* Customer Reviews with Cartoon Avatars (Male / Female) */}
-            <CustomerReviews variant="slider" />
+          {/* Plate 5: Customer Reviews */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm pt-1 pb-5">
+            <div className="max-w-xl mx-auto px-4">
+              <CustomerReviews variant="slider" />
+            </div>
+          </section>
 
-            {/* Trust & Security Badges Strip */}
-            <div className="mt-6 bg-primary-50/70 border-2 border-primary-200 rounded-2xl p-3.5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
-                  <i className="bx bxs-zap text-2xl text-primary-600" />
-                  <span className="text-[11px] font-extrabold text-gray-800">দ্রুত অনুমোদন</span>
-                </div>
-                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
-                  <i className="bx bx-support text-2xl text-primary-600" />
-                  <span className="text-[11px] font-extrabold text-gray-800">২৪/৭ সাপোর্ট</span>
-                </div>
-                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
-                  <i className="bx bxs-lock-alt text-2xl text-primary-600" />
-                  <span className="text-[11px] font-extrabold text-gray-800">নিরাপদ তথ্য</span>
-                </div>
-                <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
-                  <i className="bx bx-calendar-check text-2xl text-primary-600" />
-                  <span className="text-[11px] font-extrabold text-gray-800">সহজ কিস্তি</span>
+          {/* Plate 6: Trust & Security Badges */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm py-4">
+            <div className="max-w-xl mx-auto px-4">
+              <div className="bg-primary-50/70 border-2 border-primary-200 rounded-2xl p-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                  <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                    <i className="bx bxs-zap text-2xl text-primary-600" />
+                    <span className="text-[11px] font-extrabold text-gray-800">দ্রুত অনুমোদন</span>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                    <i className="bx bx-support text-2xl text-primary-600" />
+                    <span className="text-[11px] font-extrabold text-gray-800">২৪/৭ সাপোর্ট</span>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                    <i className="bx bxs-lock-alt text-2xl text-primary-600" />
+                    <span className="text-[11px] font-extrabold text-gray-800">নিরাপদ তথ্য</span>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-primary-100 shadow-sm flex flex-col items-center gap-1">
+                    <i className="bx bx-calendar-check text-2xl text-primary-600" />
+                    <span className="text-[11px] font-extrabold text-gray-800">সহজ কিস্তি</span>
+                  </div>
                 </div>
               </div>
             </div>
+          </section>
 
-            {/* Mini Guide & Quick Q&A Card */}
-            <div className="mt-6 bg-white rounded-2xl border-2 border-primary-100 p-4 text-left shadow-sm">
+          {/* Plate 7: Mini Guide & Quick Q&A */}
+          <section className="w-full bg-white border-y border-gray-100 shadow-sm py-5 text-left">
+            <div className="max-w-xl mx-auto px-4">
               <h3 className="text-sm sm:text-base font-extrabold text-gray-900 mb-3 flex items-center gap-2">
                 <i className="bx bx-bulb text-primary-600 text-xl" /> কীভাবে মাত্র ৫ মিনিটে লোন নেবেন?
               </h3>
@@ -439,10 +459,10 @@ export default function HomePage() {
                 })}
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Home Footer */}
-          <footer className="w-full bg-white text-gray-800 pt-10 mt-8 text-left border-t-4 border-primary-600">
+          {/* Plate 8: Full-Width Footer */}
+          <footer className="w-full bg-white text-gray-800 pt-10 text-left border-t-4 border-primary-600">
             <div className="max-w-xl mx-auto px-5 pb-8 grid grid-cols-1 sm:grid-cols-2 gap-7">
               <div className="space-y-3 sm:col-span-2">
                 <div className="flex items-center gap-2.5">
