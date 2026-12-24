@@ -230,45 +230,56 @@ export default function GlobalOverlays() {
         </>
       )}
 
-      {/* Live Cashout Toast */}
+      {/* Live Cashout Toast — Redesigned Floating Activity Card */}
       {!toastDismissed && loggedPhone && activePage === 'home-page' && (
         <div
-          className={`fixed bottom-24 left-2.5 z-[9996] transform transition-transform duration-500 ease-in-out max-w-[235px] w-auto ${
-            toastVisible ? 'translate-x-0' : '-translate-x-[130%]'
+          className={`fixed bottom-28 left-3 z-[9996] w-[268px] max-w-[calc(100vw-24px)] transition-all duration-500 ease-out ${
+            toastVisible
+              ? 'opacity-100 translate-y-0 scale-100'
+              : 'opacity-0 translate-y-4 scale-95 pointer-events-none'
           }`}
         >
-          <div className="bg-white/95 backdrop-blur-md border border-primary-500/40 rounded-xl py-1.5 pl-2.5 pr-6 shadow-xl flex items-center gap-2 relative overflow-hidden">
+          <div className="live-toast-card backdrop-blur-xl rounded-2xl p-3 pr-8 flex items-center gap-3 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-emerald-400 via-primary-500 to-emerald-600" />
+
             <button
               type="button"
               onClick={dismissToast}
               title="পপআপ বন্ধ করুন"
-              className="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center transition-colors z-20 cursor-pointer"
+              className="absolute top-2 right-2 w-5 h-5 rounded-full bg-gray-100 hover:bg-red-500 text-gray-500 hover:text-white flex items-center justify-center transition-colors z-20 cursor-pointer"
             >
-              <i className="bx bx-x text-xs font-bold" />
+              <i className="bx bx-x text-sm font-bold" />
             </button>
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary-500 to-primary-800" />
-            <div className="w-7 h-7 rounded-full bg-primary-50 flex items-center justify-center text-primary-700 shrink-0 animate-pulse">
-              <i className="bx bx-check-circle text-lg" />
+
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-primary-700 text-white flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-400/30">
+              <i className="bx bx-check-shield text-2xl" />
             </div>
-            <div className="text-left leading-tight overflow-hidden">
-              <p className="font-bold text-gray-800 text-[11px] truncate max-w-[155px]">
-                {toastData.name}
+
+            <div className="text-left min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <p className="font-extrabold text-gray-900 text-xs truncate">
+                  {toastData.name}
+                </p>
+              </div>
+              <p className="text-[11px] font-bold text-primary-700 leading-snug">
+                {toastData.amount}{' '}
+                <span className="text-gray-500 font-semibold">উত্তোলন সফল</span>
               </p>
-              <p className="text-[10px] text-gray-600 font-medium flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                <span className="font-extrabold text-primary-700">{toastData.amount}</span>
+              <div className="flex items-center gap-1.5 mt-1">
                 <span
-                  className={`font-bold px-1 rounded text-[9px] ${
+                  className={`font-extrabold px-1.5 py-0.5 rounded-md text-[9.5px] leading-none border ${
                     toastData.method === 'bKash'
-                      ? 'text-pink-600 bg-pink-50'
+                      ? 'text-pink-600 bg-pink-50 border-pink-200'
                       : toastData.method === 'Nagad'
-                      ? 'text-orange-600 bg-orange-50'
-                      : 'text-purple-700 bg-purple-50'
+                      ? 'text-orange-600 bg-orange-50 border-orange-200'
+                      : 'text-purple-700 bg-purple-50 border-purple-200'
                   }`}
                 >
                   {toastData.method}
                 </span>
-                <span className="text-[9px] text-gray-400">• {toastData.time}</span>
-              </p>
+                <span className="text-[10px] text-gray-400">{toastData.time}</span>
+              </div>
             </div>
           </div>
         </div>
