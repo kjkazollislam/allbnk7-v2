@@ -1,17 +1,50 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import CustomerReviews from '../components/CustomerReviews';
+import MenuIcon from '../components/MenuIcons';
 import { DEFAULT_SUPPORT_EMAIL, DEFAULT_USER_AVATAR, svgPlaceholder } from '../../shared/helpers';
-
 const MENU_ITEMS = [
-  { id: 'apply', icon: 'bx-shield-plus', page: 'apply-page' },
-  { id: 'cashout', icon: 'bx-shield-minus', action: 'cashout' },
-  { id: 'deposit', icon: 'bx-wallet', page: 'deposit-page' },
-  { id: 'inbox', icon: 'bx-envelope', page: 'inbox-page', isInbox: true },
-  { id: 'myloans', icon: 'bx-spreadsheet', page: 'my-loans-page' },
-  { id: 'update', icon: 'bx-refresh', page: 'profile-page' },
-  { id: 'support', icon: 'bx-support', action: 'support' },
-  { id: 'about', icon: 'bx-info-circle', page: 'about-page' },
+  {
+    id: 'apply',
+    page: 'apply-page',
+    boxClass: 'from-emerald-50 to-emerald-100/90 border-emerald-600/85 text-emerald-700 corp-icon-apply',
+  },
+  {
+    id: 'cashout',
+    action: 'cashout',
+    boxClass: 'from-amber-50 to-orange-100/85 border-amber-600/85 text-amber-700 corp-icon-cashout',
+  },
+  {
+    id: 'deposit',
+    page: 'deposit-page',
+    boxClass: 'from-blue-50 to-indigo-100/85 border-blue-600/85 text-blue-700 corp-icon-deposit',
+  },
+  {
+    id: 'inbox',
+    page: 'inbox-page',
+    isInbox: true,
+    boxClass: 'from-indigo-50 to-violet-100/85 border-indigo-600/85 text-indigo-700 corp-icon-inbox',
+  },
+  {
+    id: 'myloans',
+    page: 'my-loans-page',
+    boxClass: 'from-teal-50 to-emerald-100/85 border-teal-600/85 text-teal-700 corp-icon-myloans',
+  },
+  {
+    id: 'update',
+    page: 'profile-page',
+    boxClass: 'from-sky-50 to-cyan-100/85 border-sky-600/85 text-sky-700 corp-icon-update',
+  },
+  {
+    id: 'support',
+    action: 'support',
+    boxClass: 'from-green-50 to-emerald-100/90 border-green-600/85 text-green-700 corp-icon-support',
+  },
+  {
+    id: 'about',
+    page: 'about-page',
+    boxClass: 'from-slate-100 to-amber-50/90 border-slate-600/85 text-slate-700 corp-icon-about',
+  },
 ];
 
 export default function HomePage() {
@@ -238,8 +271,10 @@ export default function HomePage() {
                     onClick={() => handleMenuClick(item)}
                     className="flex flex-col items-center group"
                   >
-                    <div className="relative bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
-                      <i className={`bx ${item.icon} text-3xl text-primary-700`} />
+                    <div
+                      className={`corp-menu-box relative bg-gradient-to-br ${item.boxClass} p-2.5 rounded-2xl shadow-md border-[2.5px] group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center`}
+                    >
+                      <MenuIcon id={item.id} />
                       {item.isInbox && unreadInboxCount > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 bg-emerald-600 text-white text-[9px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
                           {unreadInboxCount > 9 ? '9+' : formatNum(unreadInboxCount)}
