@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function NidVerifyPage() {
-  const { currentUser, currentLoan, updateCurrentLoan, navigate, showPopup, firebaseActions } = useApp();
+  const { currentUser, currentLoan, updateCurrentLoan, navigate, showPopup, firebaseActions, t } = useApp();
 
   const [frontPreview, setFrontPreview] = useState(currentLoan.nidFront || '');
   const [backPreview, setBackPreview] = useState(currentLoan.nidBack || '');
@@ -13,7 +13,7 @@ export default function NidVerifyPage() {
 
   useEffect(() => {
     return () => {
-      timersRef.current.forEach((t) => clearTimeout(t));
+      timersRef.current.forEach((tm) => clearTimeout(tm));
     };
   }, []);
 
@@ -31,8 +31,7 @@ export default function NidVerifyPage() {
 
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const dataUrl = ev.target?.result || '';
-      setPreview(dataUrl);
+      setPreview(ev.target?.result || '');
     };
     reader.readAsDataURL(file);
 
@@ -57,11 +56,7 @@ export default function NidVerifyPage() {
 
   const handleValidateNID = async () => {
     if (!canSubmit) {
-      showPopup(
-        'সতর্কতা',
-        'দুঃখিত! পরবর্তী ধাপে যেতে অবশ্যই আইডি কার্ডের সামনের এবং পেছনের ছবি যুক্ত হওয়া পর্যন্ত অপেক্ষা করতে হবে।',
-        'error'
-      );
+      showPopup(t.warning, t.nidMissing, 'error');
       return;
     }
 
@@ -76,11 +71,14 @@ export default function NidVerifyPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 animate-fadeIn">
-      <div className="w-full bg-primary-800 text-white px-4 py-4 flex items-center justify-between shadow-md z-50 shrink-0 sticky top-0">
+      <div
+        className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md z-50 shrink-0 sticky top-0"
+        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
+      >
         <button type="button" onClick={() => navigate('apply-page')}>
           <i className="bx bx-arrow-back text-2xl" />
         </button>
-        <span className="font-bold text-base tracking-wide">আইডি কার্ড ভেরিফিকেশন</span>
+        <span className="font-bold text-base tracking-wide">{t.nidHeader}</span>
         <button type="button" onClick={() => navigate('profile-page')}>
           <i className="bx bx-user text-2xl" />
         </button>
@@ -93,75 +91,71 @@ export default function NidVerifyPage() {
               <i className="bx bx-id-card text-3xl" />
             </div>
             <h3 className="font-extrabold text-gray-900 text-lg">
-              আইডি কার্ড ভেরিফিকেশন <span className="text-red-500">*</span>
+              {t.nidTitle} <span className="text-red-500">*</span>
             </h3>
-            <p className="text-xs text-gray-500 mt-1">
-              পরবর্তী ধাপে লোন বিস্তারিত ও কিস্তির শিডিউল দেখতে আপনার জাতীয় পরিচয়পত্রের (NID) উভয় পাশের ছবি আপলোড করে কনফার্ম করুন।
-            </p>
+            <p className="text-xs text-gray-500 mt-1">{t.nidSub}</p>
           </div>
 
           <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-4">
-            <p className="text-[11px] text-primary-700 font-bold bg-primary-50 p-2.5 rounded-xl border border-primary-100 flex items-center gap-1.5">
-              <i className="bx bx-info-circle text-base shrink-0" /> সামনের ছবি এবং পিছনের ছবি দুটি আলাদা ঘরে স্পষ্টভাবে আপলোড করুন।
+            <p className="text-[11px] text-primary-700 font-bold bg-primary-50 p-2.5 rounded-xl border border-primary-100 flex items-center gap-1.5 text-left">
+              <i className="bx bx-info-circle text-base shrink-0" /> {t.nidNote}
             </p>
 
             <div className="grid grid-cols-2 gap-3.5">
-              {/* Front Box */}
               <label className="border-2 border-dashed border-primary-300 rounded-2xl p-4 text-center cursor-pointer bg-white hover:bg-primary-50/40 transition-all overflow-hidden relative flex flex-col items-center justify-center min-h-[140px] shadow-sm">
                 {!frontPreview && !frontState.loading && (
                   <span className="text-primary-800 text-xs font-extrabold block">
-                    <i className="bx bx-camera text-3xl block mb-1.5 text-primary-600" /> সামনের ছবি
+                    <i className="bx bx-camera text-3xl block mb-1.5 text-primary-600" /> {t.nidFront}
                     <br />
-                    <span className="text-[10px] font-medium text-gray-400">আপলোড করতে চাপুন</span>
+                    <span className="text-[10px] font-medium text-gray-400">{t.nidTapUpload}</span>
                   </span>
                 )}
                 {frontState.loading && (
                   <div className="text-[10px] font-bold mt-1 text-blue-600 flex flex-col items-center gap-1">
                     <i className="bx bx-loader-alt bx-spin text-xl" />
-                    <span>আপলোড হচ্ছে...<br />({frontState.size})</span>
+                    <span>{t.nidUploading}<br />({frontState.size})</span>
                   </div>
                 )}
                 {frontState.done && !frontState.loading && (
                   <div className="text-[10px] font-bold mt-1 text-green-600 flex flex-col items-center gap-1">
                     <i className="bx bx-check-circle text-xl" />
-                    <span>সম্পন্ন! {frontState.size ? `(${frontState.size})` : ''}</span>
+                    <span>{t.nidDone} {frontState.size ? `(${frontState.size})` : ''}</span>
                   </div>
                 )}
                 {frontPreview && (
                   <img
                     src={frontPreview}
-                    alt="NID Front"
+                    alt={t.nidFront}
                     className="mx-auto h-24 w-full object-cover rounded-xl mt-1 border border-gray-200"
                   />
                 )}
                 <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, 'front')} />
               </label>
 
-              {/* Back Box */}
               <label className="border-2 border-dashed border-primary-300 rounded-2xl p-4 text-center cursor-pointer bg-white hover:bg-primary-50/40 transition-all overflow-hidden relative flex flex-col items-center justify-center min-h-[140px] shadow-sm">
                 {!backPreview && !backState.loading && (
                   <span className="text-primary-800 text-xs font-extrabold block">
-                    <i className="bx bx-camera text-3xl block mb-1.5 text-primary-600" /> পেছনের ছবি
+                    <i className="bx bx-camera text-3xl block mb-1.5 text-primary-600" /> {t.nidBack}
                     <br />
-                    <span className="text-[10px] font-medium text-gray-400">আপলোড করতে চাপুন</span>
+                    <span className="text-[10px] font-medium text-gray-400">{t.nidTapUpload}</span>
                   </span>
                 )}
                 {backState.loading && (
                   <div className="text-[10px] font-bold mt-1 text-blue-600 flex flex-col items-center gap-1">
                     <i className="bx bx-loader-alt bx-spin text-xl" />
-                    <span>আপলোড হচ্ছে...<br />({backState.size})</span>
+                    <span>{t.nidUploading}<br />({backState.size})</span>
                   </div>
                 )}
                 {backState.done && !backState.loading && (
                   <div className="text-[10px] font-bold mt-1 text-green-600 flex flex-col items-center gap-1">
                     <i className="bx bx-check-circle text-xl" />
-                    <span>সম্পন্ন! {backState.size ? `(${backState.size})` : ''}</span>
+                    <span>{t.nidDone} {backState.size ? `(${backState.size})` : ''}</span>
                   </div>
                 )}
                 {backPreview && (
                   <img
                     src={backPreview}
-                    alt="NID Back"
+                    alt={t.nidBack}
                     className="mx-auto h-24 w-full object-cover rounded-xl mt-1 border border-gray-200"
                   />
                 )}
@@ -179,7 +173,7 @@ export default function NidVerifyPage() {
                 !canSubmit ? 'opacity-50 cursor-not-allowed' : 'active:scale-95 hover:shadow-xl'
               }`}
             >
-              <i className="bx bx-check-shield text-xl" /> আইডি কার্ড সাবমিট ও পরবর্তী ধাপ <i className="bx bx-right-arrow-alt text-xl" />
+              <i className="bx bx-check-shield text-xl" /> {t.nidSubmit} <i className="bx bx-right-arrow-alt text-xl" />
             </button>
           </div>
         </div>
