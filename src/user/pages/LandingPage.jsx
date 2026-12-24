@@ -12,7 +12,7 @@ export default function LandingPage() {
     navigate,
     setCustomerCareOpen,
     openWhatsApp,
-    isAppInstalled,
+    isStandalone,
     triggerInstallApp,
     lang,
     changeAppLanguage,
@@ -78,8 +78,8 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Top Official App Download Showcase Card */}
-      {!isAppInstalled && (
+      {/* TOP DEDICATED APP DOWNLOAD CARD (Visible in Browser, Hidden inside Standalone App) */}
+      {!isStandalone && (
         <div className="max-w-5xl mx-auto px-4 pt-4 w-full">
           <div className="bg-gradient-to-r from-emerald-900 via-primary-800 to-primary-700 rounded-2xl p-4 sm:p-5 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-400/40">
             <div className="flex items-center gap-3.5 text-left w-full sm:w-auto">
@@ -132,7 +132,7 @@ export default function LandingPage() {
             >
               <i className="bx bx-log-in-circle text-xl" /> {t.lLogin}
             </button>
-            {!isAppInstalled && (
+            {!isStandalone && (
               <button
                 type="button"
                 onClick={triggerInstallApp}
@@ -376,7 +376,33 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="w-full bg-white text-gray-800 pt-12 mt-auto border-t border-gray-200">
+      <footer className="w-full bg-white text-gray-800 pt-10 mt-auto border-t border-gray-200">
+        {/* BOTTOM DEDICATED APP DOWNLOAD STRIP (Visible in Browser, Hidden inside Standalone App) */}
+        {!isStandalone && (
+          <div className="max-w-6xl mx-auto px-4 md:px-12 mb-8">
+            <div className="bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-400/40 text-left">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <img
+                  src="./icon-192.png"
+                  alt={brandName}
+                  className="w-11 h-11 rounded-xl bg-white p-0.5 border border-white/80 shrink-0 shadow"
+                />
+                <div className="min-w-0">
+                  <h4 className="font-extrabold text-xs sm:text-sm truncate">{t.footerInstallBanner}</h4>
+                  <p className="text-[10px] sm:text-xs text-emerald-100 truncate">{t.footerInstallSub}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={triggerInstallApp}
+                className="w-full sm:w-auto shrink-0 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1.5"
+              >
+                <i className="bx bx-download text-base" /> {t.footerInstallBtn}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="max-w-6xl mx-auto px-4 md:px-12 pb-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-left">
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
