@@ -2,13 +2,25 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function BottomNav() {
-  const { activePage, navigate, setQrOpen, unreadInboxCount } = useApp();
+  const { activePage, navigate, setQrOpen, userBalance, showPopup } = useApp();
+
+  const handleCashoutTab = () => {
+    if (userBalance <= 0) {
+      showPopup(
+        'ব্যালেন্স শূন্য!',
+        'আপনার একাউন্টে ক্যাশ আউট করার মতো পর্যাপ্ত ব্যালেন্স নেই। লোন অনুমোদিত (Approved) হওয়ার পর জামানত সহ ব্যালেন্স যোগ হবে।',
+        'error'
+      );
+    } else {
+      navigate('cashout-page');
+    }
+  };
 
   const tabClass = (isActive) =>
-    `py-1.5 px-1 rounded-full flex flex-col items-center justify-center transition-all duration-200 border border-transparent ${
+    `py-1.5 px-1 rounded-full flex flex-col items-center justify-center transition-all duration-200 border-2 border-transparent ${
       isActive
         ? 'liquid-tab-active text-primary-800 dark:text-emerald-300 font-extrabold'
-        : 'text-gray-800/85 hover:text-primary-700 font-semibold'
+        : 'text-gray-800/90 hover:text-primary-700 font-semibold'
     }`;
 
   return (
@@ -40,27 +52,22 @@ export default function BottomNav() {
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="w-14 h-14 rounded-full bg-gradient-to-tr from-primary-800 to-primary-500 text-white shadow-[0_8px_20px_rgba(5,150,105,0.45)] border-4 border-white/90 flex items-center justify-center active:scale-90 transition-transform"
+              className="w-14 h-14 rounded-full bg-gradient-to-tr from-primary-800 to-primary-500 text-white shadow-[0_8px_20px_rgba(5,150,105,0.45)] border-4 border-white flex items-center justify-center active:scale-90 transition-transform"
             >
               <i className="bx bx-qr-scan text-2xl" />
             </button>
-            <span className="text-[10px] font-extrabold text-primary-900 mt-0.5 leading-tight drop-shadow-sm">
-              স্ক্যান QR
+            <span className="text-[9.5px] font-extrabold text-primary-900 mt-0.5 leading-tight drop-shadow-sm whitespace-nowrap">
+              বাংলা কিউআর
             </span>
           </div>
 
           <button
             type="button"
-            onClick={() => navigate('inbox-page')}
-            className={`${tabClass(activePage === 'inbox-page')} relative`}
+            onClick={handleCashoutTab}
+            className={tabClass(activePage === 'cashout-page')}
           >
-            <i className={`bx ${activePage === 'inbox-page' ? 'bxs-envelope' : 'bx-envelope'} text-[22px]`} />
-            <span className="text-[10px] mt-0.5 leading-tight">ইনবক্স</span>
-            {unreadInboxCount > 0 && (
-              <span className="absolute top-0.5 right-2 bg-emerald-600 text-white text-[9px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
-                {unreadInboxCount > 9 ? '9+' : unreadInboxCount}
-              </span>
-            )}
+            <i className="bx bx-money-withdraw text-[22px]" />
+            <span className="text-[10px] mt-0.5 leading-tight">ক্যাশ আউট</span>
           </button>
 
           <button
