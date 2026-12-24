@@ -2,15 +2,11 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function BottomNav() {
-  const { activePage, navigate, setQrOpen, userBalance, showPopup } = useApp();
+  const { activePage, navigate, setQrOpen, userBalance, showPopup, t } = useApp();
 
   const handleCashoutTab = () => {
     if (userBalance <= 0) {
-      showPopup(
-        'ব্যালেন্স শূন্য!',
-        'আপনার একাউন্টে ক্যাশ আউট করার মতো পর্যাপ্ত ব্যালেন্স নেই। লোন অনুমোদিত (Approved) হওয়ার পর জামানত সহ ব্যালেন্স যোগ হবে।',
-        'error'
-      );
+      showPopup(t.zeroBalTitle, t.zeroBalMsg, 'error');
     } else {
       navigate('cashout-page');
     }
@@ -34,7 +30,7 @@ export default function BottomNav() {
             className={tabClass(activePage === 'home-page')}
           >
             <i className={`bx ${activePage === 'home-page' ? 'bxs-home' : 'bx-home'} text-[24px] leading-none`} />
-            <span className="text-[11px] mt-1 leading-tight">হোম</span>
+            <span className="text-[11px] mt-1 leading-tight">{t.navHome}</span>
           </button>
 
           <button
@@ -43,7 +39,7 @@ export default function BottomNav() {
             className={tabClass(activePage === 'apply-page')}
           >
             <i className={`bx ${activePage === 'apply-page' ? 'bxs-wallet' : 'bx-money'} text-[24px] leading-none`} />
-            <span className="text-[11px] mt-1 leading-tight">লোন</span>
+            <span className="text-[11px] mt-1 leading-tight">{t.navLoan}</span>
           </button>
 
           <div className="flex flex-col items-center justify-center relative -mt-10">
@@ -55,7 +51,7 @@ export default function BottomNav() {
               <i className="bx bx-qr-scan text-2xl" />
             </button>
             <span className="nav-qr-label text-[10.5px] font-extrabold leading-tight whitespace-nowrap">
-              বাংলা QR
+              {t.navQr}
             </span>
           </div>
 
@@ -65,7 +61,7 @@ export default function BottomNav() {
             className={tabClass(activePage === 'cashout-page')}
           >
             <i className="bx bx-money-withdraw text-[24px] leading-none" />
-            <span className="text-[11px] mt-1 leading-tight whitespace-nowrap">ক্যাশ আউট</span>
+            <span className="text-[11px] mt-1 leading-tight whitespace-nowrap">{t.navCashout}</span>
           </button>
 
           <button
@@ -74,7 +70,7 @@ export default function BottomNav() {
             className={tabClass(activePage === 'profile-page')}
           >
             <i className={`bx ${activePage === 'profile-page' ? 'bxs-user' : 'bx-user'} text-[24px] leading-none`} />
-            <span className="text-[11px] mt-1 leading-tight">প্রোফাইল</span>
+            <span className="text-[11px] mt-1 leading-tight">{t.navProfile}</span>
           </button>
         </div>
       </nav>
