@@ -166,26 +166,7 @@ export function AppProvider({ children }) {
     document.title = `${brandName} - Secure App`;
   }, [brandName]);
 
-  // Load Tawk.to Live Chat dynamically if enabled
-  useEffect(() => {
-    const enabled = settings.app_live_chat_enabled !== 'false';
-    if (!enabled) return;
-    if (document.getElementById('tawk-embed-script')) return;
-
-    const propertyId = settings.app_tawk_property_id || '6ad046232c757534c7c45418/1k4up3vl9';
-    window.Tawk_API = window.Tawk_API || {};
-    window.Tawk_LoadStart = new Date();
-    window.Tawk_API.onLoad = () => window.Tawk_API.hideWidget?.();
-    window.Tawk_API.onChatMinimized = () => window.Tawk_API.hideWidget?.();
-
-    const s = document.createElement('script');
-    s.id = 'tawk-embed-script';
-    s.async = true;
-    s.src = `https://embed.tawk.to/${propertyId}`;
-    s.charset = 'UTF-8';
-    s.setAttribute('crossorigin', '*');
-    document.body.appendChild(s);
-  }, [settings.app_live_chat_enabled, settings.app_tawk_property_id]);
+  
 
   // Persist currentLoan
   const updateCurrentLoan = useCallback((updater) => {
@@ -370,24 +351,12 @@ export function AppProvider({ children }) {
   }, [settings.app_whatsapp]);
 
   const openLiveChat = useCallback(() => {
-    const enabled = settings.app_live_chat_enabled !== 'false';
-    if (!enabled) {
-      showPopup(
-        'লাইভ চ্যাট অফলাইন',
-        'বর্তমানে লাইভ চ্যাট সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে হোয়াটসঅ্যাপে মেসেজ দিন।',
-        'error'
-      );
-      return;
-    }
-    if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
-      window.Tawk_API.showWidget?.();
-      window.Tawk_API.maximize();
-    } else if (settings.app_live_chat_url) {
-      window.open(settings.app_live_chat_url, '_blank');
-    } else {
-      showPopup('অপেক্ষা করুন', 'লাইভ চ্যাট লোড হচ্ছে, দয়া করে কয়েক সেকেন্ড অপেক্ষা করুন।', 'info');
-    }
-  }, [settings.app_live_chat_enabled, settings.app_live_chat_url, showPopup]);
+    showPopup(
+      'লাইভ চ্যাট',
+      'লাইভ চ্যাট সেবা খুব শীঘ্রই চালু হবে। জরুরি প্রয়োজনে অনুগ্রহ করে হোয়াটসঅ্যাপে যোগাযোগ করুন।',
+      'info'
+    );
+  }, [showPopup]);
 
   const getBankItems = useMemo(() => {
     return BANKS_CONFIG.map((b) => ({
