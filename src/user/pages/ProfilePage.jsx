@@ -14,6 +14,8 @@ export default function ProfilePage() {
     showPopup,
     handleUserLogout,
     firebaseActions,
+    isAppInstalled,
+    triggerInstallApp,
     t,
     formatNum,
   } = useApp();
@@ -311,6 +313,30 @@ export default function ProfilePage() {
                 className="w-full bg-primary-600 text-white py-2.5 rounded-xl font-bold text-xs hover:bg-primary-700 transition-colors active:scale-95 shadow-sm"
               >
                 {t.prNidSubmit}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Dedicated App Install Card */}
+        <div className="bg-white rounded-2xl shadow-sm mb-5 border border-gray-100 p-5 text-left">
+          <h3 className="text-sm font-bold text-gray-800 mb-3 border-b pb-2 flex items-center gap-2">
+            <i className="bx bx-mobile-alt text-primary-700 text-lg" /> {t.profileInstallTitle}
+          </h3>
+          {isAppInstalled ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center gap-3 text-emerald-800 text-xs font-bold">
+              <i className="bx bx-check-circle text-2xl text-emerald-600 shrink-0" />
+              <span>{t.profileAlreadyInstalled}</span>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-xs text-gray-600 leading-relaxed">{t.profileInstallSub}</p>
+              <button
+                type="button"
+                onClick={triggerInstallApp}
+                className="w-full bg-gradient-to-r from-primary-800 to-primary-600 text-white font-bold py-3 rounded-xl text-xs shadow-md active:scale-95 transition-transform flex items-center justify-center gap-2"
+              >
+                <i className="bx bx-download text-lg" /> {t.downloadAppBtn}
               </button>
             </div>
           )}
