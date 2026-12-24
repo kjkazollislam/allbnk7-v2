@@ -120,6 +120,8 @@ export const TRANSLATIONS = {
     helpVideoTitle: 'স্বাগতম! সাহায্যের প্রয়োজন?',
     helpVideoText: 'সহজে লোন আবেদন করা ও জামানত জমা দিয়ে ব্যালেন্স পাওয়ার নিয়ম জানতে ভিডিওটি দেখতে পারেন।',
     watchVideo: 'ভিডিও দেখুন',
+
+    // Install App
     installTitle: 'অ্যাপ ইনস্টল করুন',
     installSub: 'সহজে ও দ্রুত ব্যবহার করতে আপনার ফোনের হোম স্ক্রিনে আমাদের অফিসিয়াল অ্যাপটি ইনস্টল করুন।',
     installBtn: 'অ্যাপ ইনস্টল করুন',
@@ -136,6 +138,18 @@ export const TRANSLATIONS = {
     profileInstallTitle: 'অফিসিয়াল অ্যাপ ইনস্টল',
     profileInstallSub: 'দ্রুত ও নিরবচ্ছিন্নভাবে ব্যবহারের জন্য অ্যাপটি হোম স্ক্রিনে যোগ করুন।',
     profileAlreadyInstalled: '✓ আপনার ডিভাইসে অ্যাপটি সফলভাবে ইনস্টল করা আছে',
+
+    // Toast
+    toastWithdrawOk: 'উত্তোলন সফল',
+    toastTimes: ['মাত্র ১ মিনিট আগে', '২ মিনিট আগে', 'এখনই', '৩ মিনিট আগে'],
+    toastNames: [
+      'মোঃ রফিকুল ইসলাম', 'আব্দুল করিম', 'সুমন হোসেন', 'মাসুদ পারভেজ',
+      'তানজিনা আক্তার', 'সোহেল রানা', 'হাসান মাহমুদ', 'নাসরিন সুলতানা',
+      'কামরুল হাসান', 'মোঃ আরিফ চৌধুরী', 'ফারজানা ইয়াসমিন', 'জাহাঙ্গীর আলম',
+    ],
+    zeroBalTitle: 'ব্যালেন্স শূন্য!',
+    zeroBalMsg: 'আপনার একাউন্টে ক্যাশ আউট করার মতো পর্যাপ্ত ব্যালেন্স নেই। লোন অনুমোদিত হওয়ার পর জামানতসহ ব্যালেন্স যোগ হবে।',
+
     // Landing
     lLogin: 'লগইন করুন',
     lRegister: 'একাউন্ট খুলুন',
@@ -489,6 +503,8 @@ export const TRANSLATIONS = {
     helpVideoTitle: 'Welcome! Need Help?',
     helpVideoText: 'Watch this video to learn how to apply for a loan easily and receive your balance.',
     watchVideo: 'Watch Video',
+
+    // Install App
     installTitle: 'Install Our App',
     installSub: 'Install our official app on your home screen for faster & easier access.',
     installBtn: 'Install App',
@@ -505,6 +521,17 @@ export const TRANSLATIONS = {
     profileInstallTitle: 'Official App Install',
     profileInstallSub: 'Add the app to your home screen for quick and seamless access.',
     profileAlreadyInstalled: '✓ The app is successfully installed on your device',
+
+    // Toast
+    toastWithdrawOk: 'Withdrawal Successful',
+    toastTimes: ['1 min ago', '2 mins ago', 'Just now', '3 mins ago'],
+    toastNames: [
+      'Md. Rafiqul Islam', 'Abdul Karim', 'Suman Hossain', 'Masud Parvez',
+      'Tanjina Akter', 'Sohel Rana', 'Hasan Mahmud', 'Nasrin Sultana',
+      'Kamrul Hasan', 'Md. Arif Chowdhury', 'Farjana Yasmin', 'Jahangir Alam',
+    ],
+    zeroBalTitle: 'Zero Balance!',
+    zeroBalMsg: 'You do not have enough balance to cash out. After your loan is approved, your balance including deposit will be added.',
 
     // Landing
     lLogin: 'Login',
