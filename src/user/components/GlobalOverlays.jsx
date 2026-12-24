@@ -1,23 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
+import { METHOD_LABELS } from '../../shared/translations';
 
-const TOAST_NAMES = [
-  'মোঃ রফিকুল ইসলাম',
-  'আব্দুল করিম',
-  'সুমন হোসেন',
-  'মাসুদ পারভেজ',
-  'তানজিনা আক্তার',
-  'সোহেল রানা',
-  'হাসান মাহমুদ',
-  'নাসরিন সুলতানা',
-  'কামরুল হাসান',
-  'মোঃ আরিফ চৌধুরী',
-  'ফারজানা ইয়াসমিন',
-  'জাহাঙ্গীর আলম',
-];
-const TOAST_AMOUNTS = ['৳ ৫,০০০', '৳ ১০,০০০', '৳ ২০,০০০', '৳ ৩০,০০০', '৳ ৫০,০০০', '৳ ১,০০,০০০', '৳ ১,৫০,০০০'];
+const TOAST_AMOUNT_NUMS = [5000, 10000, 20000, 30000, 50000, 100000, 150000];
 const TOAST_METHODS = ['bKash', 'Nagad', 'Rocket'];
-const TOAST_TIMES = ['মাত্র ১ মিনিট আগে', '২ মিনিট আগে', 'এখনই', '৩ মিনিট আগে'];
 
 export default function GlobalOverlays() {
   const {
@@ -40,27 +26,24 @@ export default function GlobalOverlays() {
     setFirstVideoOpen,
     openWhatsApp,
     openLiveChat,
+    lang,
+    t,
+    formatNum,
+    formatStatus,
   } = useApp();
 
   const [supportMenuOpen, setSupportMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [qrStatusMsg, setQrStatusMsg] = useState('ক্যামেরা চালু হচ্ছে...');
+  const [qrStatusKey, setQrStatusKey] = useState('qrStarting');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  // Live Toast State
   const [toastDismissed, setToastDismissed] = useState(
     () => sessionStorage.getItem('live_toast_dismissed') === 'true'
   );
   const [toastVisible, setToastVisible] = useState(false);
-  const [toastData, setToastData] = useState({
-    name: 'মোঃ রফিকুল ইসলাম',
-    amount: '৳ ১০,০০০',
-    method: 'bKash',
-    time: 'মাত্র ১ মিনিট আগে',
-  });
+  const [toastIdx, setToastIdx] = useState({ nameIdx: 0, amountIdx: 4, methodIdx: 0, timeIdx: 2 });
 
-  // Live Cashout Toast loop (only on home-page when logged in)
   useEffect(() => {
     if (toastDismissed || !loggedPhone || activePage !== 'home-page') {
       setToastVisible(false);
@@ -73,11 +56,11 @@ export default function GlobalOverlays() {
     const scheduleNext = () => {
       const delay = Math.floor(Math.random() * (15000 - 4500 + 1)) + 4500;
       showTimer = setTimeout(() => {
-        setToastData({
-          name: TOAST_NAMES[Math.floor(Math.random() * TOAST_NAMES.length)],
-          amount: TOAST_AMOUNTS[Math.floor(Math.random() * TOAST_AMOUNTS.length)],
-          method: TOAST_METHODS[Math.floor(Math.random() * TOAST_METHODS.length)],
-          time: TOAST_TIMES[Math.floor(Math.random() * TOAST_TIMES.length)],
+        setToastIdx({
+          nameIdx: Math.floor(Math.random() * 12),
+          amountIdx: Math.floor(Math.random() * TOAST_AMOUNT_NUMS.length),
+          methodIdx: Math.floor(Math.random() * TOAST_METHODS.length),
+          timeIdx: Math.floor(Math.random() * 4),
         });
         setToastVisible(true);
         hideTimer = setTimeout(() => {
@@ -102,47 +85,46 @@ export default function GlobalOverlays() {
     } catch {}
   };
 
-  // Close support menu when leaving home page
   useEffect(() => {
     if (activePage !== 'home-page') {
       setSupportMenuOpen(false);
     }
   }, [activePage]);
 
-  // Manage QR Camera stream
   useEffect(() => {
     if (!qrOpen) {
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current.getTracks().forEach((tr) => tr.stop());
         streamRef.current = null;
       }
       return;
     }
 
     let cancelled = false;
+    setQrStatusKey('qrStarting');
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({ video: { facingMode: 'environment' } })
         .then((stream) => {
           if (cancelled) {
-            stream.getTracks().forEach((t) => t.stop());
+            stream.getTracks().forEach((tr) => tr.stop());
             return;
           }
           streamRef.current = stream;
           if (videoRef.current) videoRef.current.srcObject = stream;
-          setQrStatusMsg('QR কোডের ওপর ক্যামেরা ধরুন...');
+          setQrStatusKey('qrPoint');
         })
         .catch(() => {
-          if (!cancelled) setQrStatusMsg('ক্যামেরা পারমিশন পাওয়া যায়নি। নিচের বাটনে চাপুন।');
+          if (!cancelled) setQrStatusKey('qrNoPerm');
         });
     } else {
-      setQrStatusMsg('সরাসরি পেমেন্ট করতে নিচের বাটনে চাপুন।');
+      setQrStatusKey('qrDirectHint');
     }
 
     return () => {
       cancelled = true;
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current.getTracks().forEach((tr) => tr.stop());
         streamRef.current = null;
       }
     };
@@ -156,29 +138,29 @@ export default function GlobalOverlays() {
   };
 
   const quickServices = [
-    { name: 'লোন আবেদন করুন', page: 'apply-page', icon: 'bx-shield-plus' },
-    { name: 'ক্যাশ আউট / টাকা উত্তোলন', page: 'cashout-page', icon: 'bx-money-withdraw' },
-    { name: 'জামানত জমা দিন', page: 'deposit-page', icon: 'bx-wallet' },
-    { name: 'আমার লোনসমূহ', page: 'my-loans-page', icon: 'bx-spreadsheet' },
-    { name: 'প্রোফাইল ও এনআইডি ভেরিফিকেশন', page: 'profile-page', icon: 'bx-id-card' },
+    { name: t.svcApply, page: 'apply-page', icon: 'bx-shield-plus' },
+    { name: t.svcCashout, page: 'cashout-page', icon: 'bx-money-withdraw' },
+    { name: t.svcDeposit, page: 'deposit-page', icon: 'bx-wallet' },
+    { name: t.svcMyLoans, page: 'my-loans-page', icon: 'bx-spreadsheet' },
+    { name: t.svcProfile, page: 'profile-page', icon: 'bx-id-card' },
   ];
 
   const qLower = searchQuery.toLowerCase().trim();
   const matchedServices = quickServices.filter((s) => s.name.toLowerCase().includes(qLower));
   const matchedTx = userLoans.filter((l) => {
     if (!qLower) return true;
+    const statusLabel = formatStatus(l.status).toLowerCase();
     return (
       (l.trx && String(l.trx).toLowerCase().includes(qLower)) ||
       (l.amount && String(l.amount).includes(qLower)) ||
-      (l.status && String(l.status).toLowerCase().includes(qLower))
+      statusLabel.includes(qLower)
     );
   });
 
-  // First video setup
-  const videoTitle = settings.app_help_video_title || 'স্বাগতম! সাহায্যের প্রয়োজন?';
+  const videoTitle =
+    lang === 'en' ? t.helpVideoTitle : settings.app_help_video_title || t.helpVideoTitle;
   const videoText =
-    settings.app_help_video_text ||
-    'সহজে লোন আবেদন করা ও জামানত জমা দিয়ে ব্যালেন্স পাওয়ার নিয়ম জানতে ভিডিওটি দেখতে পারেন।';
+    lang === 'en' ? t.helpVideoText : settings.app_help_video_text || t.helpVideoText;
   const videoSrc = settings.app_help_video || '';
   const videoHref = videoSrc
     ? videoSrc.startsWith('http://') || videoSrc.startsWith('https://')
@@ -186,9 +168,14 @@ export default function GlobalOverlays() {
       : 'https://' + videoSrc
     : `https://wa.me/88${settings.app_whatsapp || '01700000000'}`;
 
+  const toastName = t.toastNames[toastIdx.nameIdx % t.toastNames.length];
+  const toastAmt = `৳ ${formatNum(TOAST_AMOUNT_NUMS[toastIdx.amountIdx % TOAST_AMOUNT_NUMS.length])}`;
+  const toastMethodKey = TOAST_METHODS[toastIdx.methodIdx % TOAST_METHODS.length];
+  const toastMethodLabel = (METHOD_LABELS[lang] || METHOD_LABELS.bn)[toastMethodKey];
+  const toastTime = t.toastTimes[toastIdx.timeIdx % t.toastTimes.length];
+
   return (
     <>
-      {/* Floating Support Menu & Button (Home Page Only) */}
       {activePage === 'home-page' && (
         <>
           {supportMenuOpen && (
@@ -196,7 +183,7 @@ export default function GlobalOverlays() {
               <button
                 onClick={() => setSupportMenuOpen(false)}
                 className="bg-gray-800/80 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md hover:bg-gray-900 active:scale-95 transition-all"
-                title="লুকান"
+                title={t.hide}
               >
                 <i className="bx bx-chevron-down text-xl" />
               </button>
@@ -207,7 +194,7 @@ export default function GlobalOverlays() {
                 }}
                 className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2.5 font-bold text-xs hover:scale-105 active:scale-95 transition-all border border-white/40"
               >
-                <i className="bx bxl-whatsapp text-xl" /> হোয়াটসঅ্যাপ সাপোর্ট
+                <i className="bx bxl-whatsapp text-xl" /> {t.waSupport}
               </button>
               <button
                 onClick={() => {
@@ -216,14 +203,14 @@ export default function GlobalOverlays() {
                 }}
                 className="bg-gradient-to-r from-primary-700 to-primary-500 text-white px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2.5 font-bold text-xs hover:scale-105 active:scale-95 transition-all border border-white/40"
               >
-                <i className="bx bx-conversation text-xl" /> লাইভ চ্যাট করুন
+                <i className="bx bx-conversation text-xl" /> {t.liveChatBtn}
               </button>
             </div>
           )}
 
           <button
             onClick={() => setSupportMenuOpen((prev) => !prev)}
-            className="fixed bottom-24 right-4 z-[9997] w-14 h-14 bg-gradient-to-br from-primary-700 to-primary-500 text-white rounded-full shadow-[0_6px_20px_rgba(5,150,105,0.45)] flex items-center justify-center hover:scale-105 transition-all duration-300 border-2 border-white"
+            className="fixed bottom-28 right-4 z-[9997] w-14 h-14 bg-gradient-to-br from-primary-700 to-primary-500 text-white rounded-full shadow-[0_6px_20px_rgba(5,150,105,0.45)] flex items-center justify-center hover:scale-105 transition-all duration-300 border-2 border-white"
           >
             <i className={`bx ${supportMenuOpen ? 'bx-x' : 'bx-support'} text-3xl`} />
           </button>
@@ -245,7 +232,7 @@ export default function GlobalOverlays() {
             <button
               type="button"
               onClick={dismissToast}
-              title="পপআপ বন্ধ করুন"
+              title={t.closeBtn}
               className="absolute top-2 right-2 w-5 h-5 rounded-full bg-gray-100 hover:bg-red-500 text-gray-500 hover:text-white flex items-center justify-center transition-colors z-20 cursor-pointer"
             >
               <i className="bx bx-x text-sm font-bold" />
@@ -258,27 +245,25 @@ export default function GlobalOverlays() {
             <div className="text-left min-w-0 flex-1">
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <p className="font-extrabold text-gray-900 text-xs truncate">
-                  {toastData.name}
-                </p>
+                <p className="font-extrabold text-gray-900 text-xs truncate">{toastName}</p>
               </div>
               <p className="text-[11px] font-bold text-primary-700 leading-snug">
-                {toastData.amount}{' '}
-                <span className="text-gray-500 font-semibold">উত্তোলন সফল</span>
+                {toastAmt}{' '}
+                <span className="text-gray-500 font-semibold">{t.toastWithdrawOk}</span>
               </p>
               <div className="flex items-center gap-1.5 mt-1">
                 <span
                   className={`font-extrabold px-1.5 py-0.5 rounded-md text-[9.5px] leading-none border ${
-                    toastData.method === 'bKash'
+                    toastMethodKey === 'bKash'
                       ? 'text-pink-600 bg-pink-50 border-pink-200'
-                      : toastData.method === 'Nagad'
+                      : toastMethodKey === 'Nagad'
                       ? 'text-orange-600 bg-orange-50 border-orange-200'
                       : 'text-purple-700 bg-purple-50 border-purple-200'
                   }`}
                 >
-                  {toastData.method}
+                  {toastMethodLabel}
                 </span>
-                <span className="text-[10px] text-gray-400">{toastData.time}</span>
+                <span className="text-[10px] text-gray-400">{toastTime}</span>
               </div>
             </div>
           </div>
@@ -292,16 +277,14 @@ export default function GlobalOverlays() {
             <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-primary-50 text-primary-600 border border-primary-100 shadow-inner">
               <i className="bx bx-support text-4xl" />
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-2">কাস্টমার কেয়ার</h3>
-            <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-              যেকোনো সমস্যা বা প্রয়োজনে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।
-            </p>
+            <h3 className="text-xl font-bold text-gray-800 mb-2">{t.custCareTitle}</h3>
+            <p className="text-sm text-gray-600 mb-6 leading-relaxed">{t.custCareDesc}</p>
             <div className="space-y-3">
               <button
                 onClick={openWhatsApp}
                 className="w-full py-3.5 rounded-xl font-bold text-white shadow-md bg-gradient-to-r from-emerald-500 to-green-600 flex justify-center items-center gap-2 active:scale-95 transition-transform"
               >
-                <i className="bx bxl-whatsapp text-xl" /> হোয়াটসঅ্যাপে মেসেজ দিন
+                <i className="bx bxl-whatsapp text-xl" /> {t.custCareWa}
               </button>
               <button
                 onClick={() => {
@@ -310,13 +293,13 @@ export default function GlobalOverlays() {
                 }}
                 className="w-full py-3.5 rounded-xl font-bold text-white shadow-md bg-gradient-to-r from-primary-700 to-primary-500 flex justify-center items-center gap-2 active:scale-95 transition-transform"
               >
-                <i className="bx bx-chat text-xl" /> লাইভ চ্যাট শুরু করুন
+                <i className="bx bx-chat text-xl" /> {t.custCareChat}
               </button>
               <button
                 onClick={() => setCustomerCareOpen(false)}
                 className="w-full py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
               >
-                বন্ধ করুন
+                {t.closeBtn}
               </button>
             </div>
           </div>
@@ -329,7 +312,7 @@ export default function GlobalOverlays() {
           <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 border border-gray-100 animate-fadeIn">
             <div className="flex items-center justify-between border-b pb-3 mb-4">
               <h3 className="font-bold text-gray-800 flex items-center gap-2 text-base">
-                <i className="bx bx-search-alt text-primary-600 text-xl" /> ট্রানজেকশন ও সেবা খুঁজুন
+                <i className="bx bx-search-alt text-primary-600 text-xl" /> {t.searchTitle}
               </h3>
               <button
                 onClick={() => setSearchOpen(false)}
@@ -345,11 +328,11 @@ export default function GlobalOverlays() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="TrxID, টাকার পরিমাণ বা সেবার নাম লিখুন..."
+                placeholder={t.searchPlaceholder}
                 className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary-600"
               />
             </div>
-            <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1 hide-scrollbar">
+            <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1 hide-scrollbar ios-scroll">
               {matchedServices.map((s) => (
                 <div
                   key={s.page}
@@ -375,19 +358,19 @@ export default function GlobalOverlays() {
                   }}
                   className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer hover:border-primary-400"
                 >
-                  <div>
+                  <div className="text-left">
                     <p className="text-xs font-bold text-gray-800">
-                      {tx.type === 'CASHOUT' ? 'ক্যাশ আউট' : 'লোন আবেদন'} — ৳ {tx.amount}
+                      {tx.type === 'CASHOUT' ? t.inCashoutTx : t.inLoanTx} — ৳ {formatNum(tx.amount)}
                     </p>
                     <p className="text-[10px] text-gray-500 font-mono">TrxID: {tx.trx}</p>
                   </div>
                   <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
-                    {tx.status}
+                    {formatStatus(tx.status)}
                   </span>
                 </div>
               ))}
               {matchedServices.length === 0 && matchedTx.length === 0 && (
-                <p className="text-xs text-gray-400 text-center py-6">কোনো তথ্য খুঁজে পাওয়া যায়নি।</p>
+                <p className="text-xs text-gray-400 text-center py-6">{t.searchEmpty}</p>
               )}
             </div>
           </div>
@@ -400,7 +383,7 @@ export default function GlobalOverlays() {
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center relative overflow-hidden border border-gray-100">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
-                <i className="bx bx-qr-scan text-primary-600 text-xl" /> QR স্ক্যান পেমেন্ট
+                <i className="bx bx-qr-scan text-primary-600 text-xl" /> {t.qrTitle}
               </h3>
               <button
                 onClick={() => setQrOpen(false)}
@@ -415,25 +398,19 @@ export default function GlobalOverlays() {
                 <div className="w-full h-0.5 bg-primary-500 animate-ping" />
               </div>
               <p className="absolute bottom-3 left-0 right-0 text-[11px] text-white bg-black/60 py-1 px-2 mx-4 rounded-lg">
-                {qrStatusMsg}
+                {t[qrStatusKey]}
               </p>
             </div>
-            <p className="text-xs text-gray-500 mb-4">
-              কিউআর কোড স্ক্যান করলে সরাসরি আমাদের অফিসিয়াল পেমেন্ট অপশনে নিয়ে যাওয়া হবে।
-            </p>
+            <p className="text-xs text-gray-500 mb-4">{t.qrDesc}</p>
             <button
               onClick={() => {
                 setQrOpen(false);
                 navigate('deposit-page');
-                showPopup(
-                  'পেমেন্ট গেটওয়ে প্রস্তুত',
-                  'স্ক্যান সম্পন্ন! নিচে প্রদর্শিত অফিসিয়াল নাম্বারে সেন্ড মানি করে TrxID জমা দিন।',
-                  'success'
-                );
+                showPopup(t.qrReadyTitle, t.qrReadyMsg, 'success');
               }}
               className="w-full py-3.5 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-bold text-xs shadow-md active:scale-95 transition-transform flex items-center justify-center gap-2"
             >
-              <i className="bx bx-check-shield text-lg" /> পেমেন্ট নাম্বারে যান (Direct Pay)
+              <i className="bx bx-check-shield text-lg" /> {t.qrBtn}
             </button>
           </div>
         </div>
@@ -456,14 +433,14 @@ export default function GlobalOverlays() {
                 onClick={closeFirstVideo}
                 className="w-full py-3 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-bold text-xs shadow-md transition-transform active:scale-95 flex items-center justify-center gap-1 my-2"
               >
-                <i className="bx bx-play-circle text-base" /> ভিডিও দেখুন
+                <i className="bx bx-play-circle text-base" /> {t.watchVideo}
               </a>
             </div>
             <button
               onClick={closeFirstVideo}
               className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-xs transition-colors"
             >
-              বন্ধ করুন
+              {t.closeBtn}
             </button>
           </div>
         </div>
@@ -474,7 +451,7 @@ export default function GlobalOverlays() {
         <div className="fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center backdrop-blur-sm">
           <div className="bg-white p-5 rounded-2xl flex flex-col items-center justify-center shadow-2xl">
             <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-primary-600 mb-3" />
-            <p className="text-sm font-bold text-gray-800">অপেক্ষা করুন...</p>
+            <p className="text-sm font-bold text-gray-800">{t.wait}</p>
           </div>
         </div>
       )}
@@ -512,7 +489,7 @@ export default function GlobalOverlays() {
                   : 'bg-gradient-to-r from-primary-800 to-primary-600'
               }`}
             >
-              ঠিক আছে
+              {t.ok}
             </button>
           </div>
         </div>
