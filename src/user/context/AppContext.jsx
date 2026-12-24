@@ -18,6 +18,14 @@ import {
   BANKS_CONFIG,
   makeBankBannerSvg,
 } from '../../shared/helpers';
+import {
+  getText,
+  formatNumber,
+  translateStatus,
+  translateDuration,
+  BANK_NAMES_EN,
+} from '../../shared/translations';
+} from '../../shared/helpers';
 
 const AppContext = createContext(null);
 
@@ -162,12 +170,15 @@ export function AppProvider({ children }) {
   const brandName = settings.app_name || DEFAULT_BRAND_NAME;
   const appLogo = settings.app_logo || DEFAULT_USER_AVATAR;
 
+  // Translation Helpers
+  const t = useMemo(() => getText(lang), [lang]);
+  const formatNum = useCallback((num) => formatNumber(num, lang), [lang]);
+  const formatStatus = useCallback((st) => translateStatus(st, lang), [lang]);
+  const formatDuration = useCallback((dur) => translateDuration(dur, lang), [lang]);
+
   useEffect(() => {
-    document.title = `${brandName} - Secure App`;
-  }, [brandName]);
-
-  
-
+    document.title = `${brandName} - ${t.siteTag}`;
+  }, [brandName, t.siteTag]);
   // Persist currentLoan
   const updateCurrentLoan = useCallback((updater) => {
     setCurrentLoan((prev) => {
@@ -351,20 +362,19 @@ export function AppProvider({ children }) {
   }, [settings.app_whatsapp]);
 
   const openLiveChat = useCallback(() => {
-    showPopup(
-      'লাইভ চ্যাট',
-      'লাইভ চ্যাট সেবা খুব শীঘ্রই চালু হবে। জরুরি প্রয়োজনে অনুগ্রহ করে হোয়াটসঅ্যাপে যোগাযোগ করুন।',
-      'info'
-    );
-  }, [showPopup]);
+    showPopup(t.liveChatTitle, t.liveChatSoon, 'info');
+  }, [showPopup, t.liveChatTitle, t.liveChatSoon]);
 
   const getBankItems = useMemo(() => {
     return BANKS_CONFIG.map((b) => ({
       key: b.key,
       logo: settings['bank_' + b.key] || makeBankBannerSvg(b.code, b.c1, b.c2),
-      name: settings['bank_name_' + b.key] || b.bn,
+      name:
+        lang === 'en'
+          ? BANK_NAMES_EN[b.key] || b.code
+          : settings['bank_name_' + b.key] || b.bn,
     }));
-  }, [settings]);
+  }, [settings, lang]);
 
   // Firebase helpers exposed cleanly for pages
   const firebaseActions = useMemo(
@@ -406,6 +416,10 @@ export function AppProvider({ children }) {
     darkMode,
     toggleDarkMode,
     lang,
+    t,
+    formatNum,
+    formatStatus,
+    formatDuration,
     changeAppLanguage,
     currentLoan,
     updateCurrentLoan,
