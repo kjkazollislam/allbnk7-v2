@@ -292,16 +292,20 @@ export function AppProvider({ children }) {
       if (pageId === 'inbox-page') {
         markAllNotificationsAsRead();
       }
-
-      if (pageId === 'home-page' && loggedPhone) {
-        const key = 'first_video_shown_' + loggedPhone;
-        if (localStorage.getItem(key) !== 'true') {
-          setTimeout(() => setFirstVideoOpen(true), 250);
-        }
-      }
     },
-    [loggedPhone, markAllNotificationsAsRead]
+    [markAllNotificationsAsRead]
   );
+
+  // Show Help Video popup ONLY ONCE per login/registration session
+  useEffect(() => {
+    if (!loggedPhone || activePage !== 'home-page') return;
+    const key = 'login_video_shown_' + loggedPhone;
+    if (localStorage.getItem(key) !== 'true') {
+      localStorage.setItem(key, 'true');
+      const timer = setTimeout(() => setFirstVideoOpen(true), 400);
+      return () => clearTimeout(timer);
+    }
+  }, [loggedPhone, activePage]);
 
   useEffect(() => {
     const handlePop = (e) => {
@@ -338,13 +342,17 @@ export function AppProvider({ children }) {
   }, []);
 
   const handleUserLogout = useCallback(() => {
+    if (loggedPhone) {
+      localStorage.removeItem('login_video_shown_' + loggedPhone);
+      localStorage.removeItem('first_video_shown_' + loggedPhone);
+    }
     localStorage.removeItem('logged_user_phone');
     localStorage.removeItem('active_app_page');
     setLoggedPhone('');
     setCurrentUser(null);
     setUserLoans([]);
     navigate('login-page');
-  }, [navigate]);
+  }, [navigate, loggedPhone]);
 
   const selectBankAndNavigate = useCallback(
     (bankName, pageId = 'apply-page') => {
