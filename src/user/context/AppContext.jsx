@@ -25,7 +25,6 @@ import {
   translateDuration,
   BANK_NAMES_EN,
 } from '../../shared/translations';
-} from '../../shared/helpers';
 
 const AppContext = createContext(null);
 
@@ -179,6 +178,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     document.title = `${brandName} - ${t.siteTag}`;
   }, [brandName, t.siteTag]);
+
   // Persist currentLoan
   const updateCurrentLoan = useCallback((updater) => {
     setCurrentLoan((prev) => {
