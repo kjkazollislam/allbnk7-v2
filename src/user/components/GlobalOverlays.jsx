@@ -8,6 +8,7 @@ const TOAST_METHODS = ['bKash', 'Nagad', 'Rocket'];
 export default function GlobalOverlays() {
   const {
     settings,
+    brandName,
     loggedPhone,
     activePage,
     navigate,
@@ -22,8 +23,11 @@ export default function GlobalOverlays() {
     setSearchOpen,
     qrOpen,
     setQrOpen,
-    firstVideoOpen,
-    setFirstVideoOpen,
+    installPopupOpen,
+    showInstallGuide,
+    triggerInstallApp,
+    skipInstallPopup,
+    confirmManualInstalled,
     openWhatsApp,
     openLiveChat,
     lang,
@@ -130,13 +134,6 @@ export default function GlobalOverlays() {
     };
   }, [qrOpen]);
 
-  const closeFirstVideo = () => {
-    if (loggedPhone) {
-      localStorage.setItem('login_video_shown_' + loggedPhone, 'true');
-    }
-    setFirstVideoOpen(false);
-  };
-
   const quickServices = [
     { name: t.svcApply, page: 'apply-page', icon: 'bx-shield-plus' },
     { name: t.svcCashout, page: 'cashout-page', icon: 'bx-money-withdraw' },
@@ -157,16 +154,7 @@ export default function GlobalOverlays() {
     );
   });
 
-  const videoTitle =
-    lang === 'en' ? t.helpVideoTitle : settings.app_help_video_title || t.helpVideoTitle;
-  const videoText =
-    lang === 'en' ? t.helpVideoText : settings.app_help_video_text || t.helpVideoText;
-  const videoSrc = settings.app_help_video || '';
-  const videoHref = videoSrc
-    ? videoSrc.startsWith('http://') || videoSrc.startsWith('https://')
-      ? videoSrc
-      : 'https://' + videoSrc
-    : `https://wa.me/88${settings.app_whatsapp || '01700000000'}`;
+  const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
 
   const toastName = t.toastNames[toastIdx.nameIdx % t.toastNames.length];
   const toastAmt = `৳ ${formatNum(TOAST_AMOUNT_NUMS[toastIdx.amountIdx % TOAST_AMOUNT_NUMS.length])}`;
@@ -217,7 +205,7 @@ export default function GlobalOverlays() {
         </>
       )}
 
-      {/* Live Cashout Toast — Redesigned Floating Activity Card */}
+      {/* Live Cashout Toast */}
       {!toastDismissed && loggedPhone && activePage === 'home-page' && (
         <div
           className={`fixed bottom-28 left-3 z-[9996] w-[268px] max-w-[calc(100vw-24px)] transition-all duration-500 ease-out ${
@@ -265,6 +253,63 @@ export default function GlobalOverlays() {
                 </span>
                 <span className="text-[10px] text-gray-400">{toastTime}</span>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PWA Install App Popup (Replaces Help Video Popup on Login / New Registration) */}
+      {installPopupOpen && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9998] backdrop-blur-sm p-4 animate-fadeIn">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-xs w-full p-6 text-center relative border-4 border-primary-600">
+            <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-lg border-2 border-primary-500 overflow-hidden p-1">
+              <img
+                src="./icon-192.png"
+                alt={brandName}
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
+
+            <span className="inline-block bg-primary-50 text-primary-700 text-[10px] font-extrabold px-3 py-1 rounded-full border border-primary-200 mb-2">
+              {brandName}
+            </span>
+
+            <h3 className="text-lg font-extrabold text-gray-900 mb-2">{t.installTitle}</h3>
+            <p className="text-xs text-gray-600 mb-5 leading-relaxed">{t.installSub}</p>
+
+            {showInstallGuide && (
+              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] font-bold text-amber-900 leading-relaxed text-left flex items-start gap-2">
+                <i className="bx bx-info-circle text-lg text-amber-600 shrink-0 mt-0.5" />
+                <span>{isIosDevice ? t.installIosGuide : t.installAndroidGuide}</span>
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              {!showInstallGuide ? (
+                <button
+                  type="button"
+                  onClick={triggerInstallApp}
+                  className="w-full py-3.5 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-extrabold text-xs shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <i className="bx bx-download text-lg" /> {t.installBtn}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={confirmManualInstalled}
+                  className="w-full py-3.5 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-extrabold text-xs shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <i className="bx bx-check-circle text-lg" /> {t.installDoneBtn}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={skipInstallPopup}
+                className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-xs transition-colors"
+              >
+                {t.installSkip}
+              </button>
             </div>
           </div>
         </div>
@@ -411,36 +456,6 @@ export default function GlobalOverlays() {
               className="w-full py-3.5 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-bold text-xs shadow-md active:scale-95 transition-transform flex items-center justify-center gap-2"
             >
               <i className="bx bx-check-shield text-lg" /> {t.qrBtn}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* First Login Help Video Modal */}
-      {firstVideoOpen && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9998] backdrop-blur-sm p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center relative border-4 border-primary-600">
-            <div className="w-16 h-16 rounded-full bg-primary-50 text-primary-700 flex items-center justify-center mx-auto mb-3 text-3xl animate-bounce">
-              <i className="bx bx-video-plus" />
-            </div>
-            <h3 className="text-lg font-bold text-gray-800 mb-2">{videoTitle}</h3>
-            <p className="text-xs text-gray-600 mb-4 leading-relaxed">{videoText}</p>
-            <div className="mb-4">
-              <a
-                href={videoHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeFirstVideo}
-                className="w-full py-3 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-bold text-xs shadow-md transition-transform active:scale-95 flex items-center justify-center gap-1 my-2"
-              >
-                <i className="bx bx-play-circle text-base" /> {t.watchVideo}
-              </a>
-            </div>
-            <button
-              onClick={closeFirstVideo}
-              className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-xs transition-colors"
-            >
-              {t.closeBtn}
             </button>
           </div>
         </div>
