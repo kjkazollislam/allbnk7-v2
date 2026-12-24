@@ -188,6 +188,30 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {/* TOP DEDICATED APP DOWNLOAD CARD (Profile Page Top - Hidden inside Standalone App) */}
+        {!isStandalone && (
+          <div className="bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 rounded-2xl p-4 text-white shadow-md mb-4 flex items-center justify-between gap-3 text-left border border-emerald-400/30">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src="./icon-192.png"
+                alt="App"
+                className="w-10 h-10 rounded-xl bg-white p-0.5 border border-white/80 shrink-0 shadow"
+              />
+              <div className="min-w-0">
+                <h4 className="font-extrabold text-xs sm:text-sm truncate">{t.profileInstallTitle}</h4>
+                <p className="text-[10px] text-emerald-100 truncate">{t.profileInstallSub}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={triggerInstallApp}
+              className="shrink-0 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1"
+            >
+              <i className="bx bx-download text-sm" /> {t.downloadAppBtn}
+            </button>
+          </div>
+        )}
+
         {/* Profile Card */}
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-5 border border-gray-100">
           <div className="relative mb-12">
@@ -223,7 +247,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Personal Info Update */}
+        {/* Personal Info */}
         <div className="bg-white rounded-2xl shadow-sm mb-5 border border-gray-100 p-5 text-left">
           <h3 className="text-sm font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
             <i className="bx bx-edit text-primary-700 text-lg" /> {t.prInfoTitle}
@@ -267,17 +291,22 @@ export default function ProfilePage() {
           </form>
         </div>
 
-        {/* NID Section */}
+        {/* Profile NID */}
         <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-6 text-left">
           <h3 className="text-sm font-extrabold text-gray-800 mb-3 flex items-center gap-2">
             <i className="bx bx-id-card text-primary-600 text-lg" /> {t.nidHeader}
           </h3>
+
           {isVerified ? (
             <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-sm">
-              <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-xl font-black">✓</div>
+              <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-xl font-black">
+                ✓
+              </div>
               <div>
                 <p className="font-extrabold text-emerald-900 text-sm">{t.prNidVerifiedTitle}</p>
-                <p className="text-[11px] sm:text-xs text-emerald-700 font-medium mt-0.5">{t.prNidVerifiedSub}</p>
+                <p className="text-[11px] sm:text-xs text-emerald-700 font-medium mt-0.5">
+                  {t.prNidVerifiedSub}
+                </p>
               </div>
             </div>
           ) : (
@@ -288,16 +317,25 @@ export default function ProfilePage() {
                   <i className="bx bx-cloud-upload text-2xl text-primary-600" />
                   <p className="text-[11px] font-bold text-gray-700 mt-1">{t.nidFront}</p>
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleNidFile(e, 'front')} />
-                  {nidFrontLocal && <img src={nidFrontLocal} className="w-full h-16 object-cover rounded-xl mt-2 border border-gray-200" alt="front" />}
+                  {nidFrontLocal && (
+                    <img src={nidFrontLocal} alt={t.nidFront} className="w-full h-16 object-cover rounded-xl mt-2 border border-gray-200" />
+                  )}
                 </label>
+
                 <label className="border-2 border-dashed border-gray-200 rounded-2xl p-3 text-center cursor-pointer hover:border-primary-400 transition-colors bg-gray-50/50 block">
                   <i className="bx bx-cloud-upload text-2xl text-primary-600" />
                   <p className="text-[11px] font-bold text-gray-700 mt-1">{t.nidBack}</p>
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleNidFile(e, 'back')} />
-                  {nidBackLocal && <img src={nidBackLocal} className="w-full h-16 object-cover rounded-xl mt-2 border border-gray-200" alt="back" />}
+                  {nidBackLocal && (
+                    <img src={nidBackLocal} alt={t.nidBack} className="w-full h-16 object-cover rounded-xl mt-2 border border-gray-200" />
+                  )}
                 </label>
               </div>
-              <button type="button" onClick={submitProfileNid} className="w-full bg-primary-600 text-white py-2.5 rounded-xl font-bold text-xs hover:bg-primary-700 transition-colors active:scale-95 shadow-sm">
+              <button
+                type="button"
+                onClick={submitProfileNid}
+                className="w-full bg-primary-600 text-white py-2.5 rounded-xl font-bold text-xs hover:bg-primary-700 transition-colors active:scale-95 shadow-sm"
+              >
                 {t.prNidSubmit}
               </button>
             </div>
@@ -310,22 +348,43 @@ export default function ProfilePage() {
             <i className="bx bx-stats text-primary-700 text-lg" /> {t.prStatusTitle}
           </h3>
           <div className="space-y-4">
-             <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600"><i className="bx bx-wallet text-xl" /></div><span className="text-sm text-gray-700 font-bold">Loan Limit</span></div>
-                <span className="font-bold text-gray-900 bg-white px-3 py-1 rounded-lg border border-gray-200 shadow-sm">৳ {formatNum(500000)}</span>
-             </div>
-             <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600"><i className="bx bx-time-five text-xl" /></div><span className="text-sm text-gray-700 font-bold">Pending Loans</span></div>
-                <span className="font-bold text-gray-900 bg-white px-4 py-1 rounded-lg border border-gray-200 shadow-sm">{formatNum(pendingCount)}</span>
-             </div>
-             <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600"><i className="bx bx-check-circle text-xl" /></div><span className="text-sm text-gray-700 font-bold">Approved</span></div>
-                <span className="font-bold text-gray-900 bg-white px-4 py-1 rounded-lg border border-gray-200 shadow-sm">{formatNum(approvedCount)}</span>
-             </div>
+            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                  <i className="bx bx-wallet text-xl" />
+                </div>
+                <span className="text-sm text-gray-700 font-bold">{t.prLoanLimit}</span>
+              </div>
+              <span className="font-bold text-gray-900 bg-white px-3 py-1 rounded-lg border border-gray-200 shadow-sm">
+                ৳ {formatNum(500000)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                  <i className="bx bx-time-five text-xl" />
+                </div>
+                <span className="text-sm text-gray-700 font-bold">{t.prPendingLoans}</span>
+              </div>
+              <span className="font-bold text-gray-900 bg-white px-4 py-1 rounded-lg border border-gray-200 shadow-sm">
+                {formatNum(pendingCount)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                  <i className="bx bx-check-circle text-xl" />
+                </div>
+                <span className="text-sm text-gray-700 font-bold">{t.prApprovedLoans}</span>
+              </div>
+              <span className="font-bold text-gray-900 bg-white px-4 py-1 rounded-lg border border-gray-200 shadow-sm">
+                {formatNum(approvedCount)}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Dedicated App Install Card */}
+        {/* BOTTOM DEDICATED APP DOWNLOAD CARD (Profile Page Bottom - Hidden inside Standalone App) */}
         {!isStandalone && (
           <div className="bg-white rounded-2xl shadow-sm mb-5 border border-gray-100 p-5 text-left">
             <h3 className="text-sm font-bold text-gray-800 mb-3 border-b pb-2 flex items-center gap-2">
@@ -336,13 +395,45 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={triggerInstallApp}
-                className="w-full bg-gradient-to-r from-primary-800 to-primary-600 text-white font-bold py-3 rounded-xl text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-primary-800 to-primary-600 text-white font-bold py-3 rounded-xl text-xs shadow-md active:scale-95 transition-transform flex items-center justify-center gap-2"
               >
                 <i className="bx bx-download text-lg" /> {t.downloadAppBtn}
               </button>
             </div>
           </div>
         )}
+
+        {/* Password Update */}
+        <div className="bg-white rounded-2xl shadow-sm mb-5 border border-gray-100 p-5 text-left">
+          <h3 className="text-sm font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+            <i className="bx bx-lock-alt text-primary-700 text-lg" /> {t.prPassTitle}
+          </h3>
+          <form onSubmit={handlePasswordUpdate}>
+            <input
+              type="password"
+              value={curPassInput}
+              onChange={(e) => setCurPassInput(e.target.value)}
+              placeholder={t.prCurPassPh}
+              required
+              className="w-full border border-gray-200 bg-gray-50 rounded-xl px-4 py-3 text-sm outline-none mb-3 focus:border-primary-700"
+            />
+            <input
+              type="password"
+              value={newPassInput}
+              onChange={(e) => setNewPassInput(e.target.value)}
+              placeholder={t.prNewPassPh}
+              required
+              minLength={6}
+              className="w-full border border-gray-200 bg-gray-50 rounded-xl px-4 py-3 text-sm outline-none mb-4 focus:border-primary-700"
+            />
+            <button
+              type="submit"
+              className="w-full bg-primary-800 hover:bg-primary-900 text-white py-3 rounded-xl font-bold text-sm shadow-md transition-colors active:scale-95"
+            >
+              {t.prPassBtn}
+            </button>
+          </form>
+        </div>
 
         <button
           type="button"
