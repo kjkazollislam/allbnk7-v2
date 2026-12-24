@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 
 export default function CustomSelectModal({
@@ -25,6 +26,63 @@ export default function CustomSelectModal({
 
   const selectedOption = options.find((opt) => String(opt.value) === String(value));
 
+  const modalContent = open ? (
+    <div
+      className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={() => setOpen(false)}
+    >
+      <div
+        className="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-fadeIn"
+        style={{ maxHeight: '75dvh' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 bg-primary-50/70 shrink-0">
+          <h3 className="text-sm sm:text-base font-extrabold text-primary-800 flex items-center gap-2">
+            {icon && <i className={`bx ${icon} text-xl text-primary-600`} />}
+            {label || phText}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="w-8 h-8 rounded-full bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 flex items-center justify-center shadow-sm border border-gray-200"
+          >
+            <i className="bx bx-x text-2xl" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto custom-scroll ios-scroll p-3 space-y-2">
+          {options.map((opt) => {
+            const isSelected = String(opt.value) === String(value);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-4 py-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all border ${
+                  isSelected
+                    ? 'bg-primary-600 text-white border-primary-600 shadow-md'
+                    : 'bg-gray-50 hover:bg-primary-50 text-gray-800 border-gray-200'
+                }`}
+              >
+                <span className="text-sm sm:text-base font-bold leading-relaxed">
+                  {opt.label}
+                </span>
+                {isSelected && <i className="bx bxs-check-circle text-xl shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="px-4 py-2 text-center text-[11px] text-gray-400 border-t border-gray-100 shrink-0 bg-gray-50/50">
+          {t.scrollHint}
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div className="w-full text-left">
       {label && <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">{label}</label>}
@@ -47,65 +105,7 @@ export default function CustomSelectModal({
         <i className="bx bx-chevron-down text-2xl text-gray-500 shrink-0 ml-2" />
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
-            style={{
-              maxHeight: '78dvh',
-              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-primary-50/70 shrink-0">
-              <h3 className="text-sm sm:text-base font-extrabold text-primary-800 flex items-center gap-2">
-                {icon && <i className={`bx ${icon} text-xl text-primary-600`} />}
-                {label || phText}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="w-8 h-8 rounded-full bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 flex items-center justify-center shadow-sm border border-gray-200"
-              >
-                <i className="bx bx-x text-2xl" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto custom-scroll ios-scroll p-3 space-y-2">
-              {options.map((opt) => {
-                const isSelected = String(opt.value) === String(value);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                    }}
-                    className={`w-full px-4 py-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all border ${
-                      isSelected
-                        ? 'bg-primary-600 text-white border-primary-600 shadow-md'
-                        : 'bg-gray-50 hover:bg-primary-50 text-gray-800 border-gray-200'
-                    }`}
-                  >
-                    <span className="text-sm sm:text-base font-bold leading-relaxed">
-                      {opt.label}
-                    </span>
-                    {isSelected && <i className="bx bxs-check-circle text-xl shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="px-4 py-2 text-center text-[11px] text-gray-400 border-t border-gray-100 shrink-0 bg-gray-50/50">
-              {t.scrollHint}
-            </div>
-          </div>
-        </div>
-      )}
+      {modalContent && createPortal(modalContent, document.body)}
     </div>
   );
 }
