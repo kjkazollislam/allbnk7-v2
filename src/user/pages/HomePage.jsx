@@ -7,7 +7,7 @@ const MENU_ITEMS = [
   { id: 'apply', label: 'লোন আবেদন', icon: 'bx-shield-plus', page: 'apply-page' },
   { id: 'cashout', label: 'ক্যাশ আউট', icon: 'bx-shield-minus', action: 'cashout' },
   { id: 'deposit', label: 'জমা দিন', icon: 'bx-wallet', page: 'deposit-page' },
-  { id: 'profile', label: 'প্রোফাইল', icon: 'bx-user-circle', page: 'profile-page' },
+  { id: 'inbox', label: 'ইনবক্স', icon: 'bx-envelope', page: 'inbox-page', isInbox: true },
   { id: 'myloans', label: 'আমার লোন', icon: 'bx-spreadsheet', page: 'my-loans-page' },
   { id: 'update', label: 'হালনাগাদ', icon: 'bx-refresh', page: 'profile-page' },
   { id: 'support', label: 'যোগাযোগ', icon: 'bx-support', action: 'support' },
@@ -44,6 +44,7 @@ export default function HomePage() {
     getBankItems,
     setSearchOpen,
     setCustomerCareOpen,
+    unreadInboxCount,
     showPopup,
   } = useApp();
 
@@ -189,22 +190,35 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="w-11 h-11 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 border border-primary-200 shadow-sm flex items-center justify-center active:scale-90 transition-all"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-50/90 hover:bg-primary-100 text-primary-700 border border-primary-200 shadow-sm flex items-center justify-center active:scale-90 transition-all"
                 title="সার্চ করুন"
               >
-                <i className="bx bx-search-alt-2 text-2xl" />
+                <i className="bx bx-search-alt-2 text-xl" />
               </button>
               <button
                 type="button"
                 onClick={toggleDarkMode}
-                className="w-10 h-10 rounded-full bg-primary-50 text-primary-600 dark:bg-gray-800 dark:text-amber-400 flex items-center justify-center hover:bg-primary-100 transition-all shadow-sm border border-primary-200 dark:border-gray-700"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-50/90 text-primary-600 dark:bg-gray-800 dark:text-amber-400 flex items-center justify-center hover:bg-primary-100 transition-all shadow-sm border border-primary-200 dark:border-gray-700"
                 title="Dark/Light Mode"
               >
                 <i className={`bx ${darkMode ? 'bx-sun text-amber-400' : 'bx-moon text-primary-600'} text-xl`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('inbox-page')}
+                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-50/90 hover:bg-primary-100 text-primary-700 border border-primary-200 shadow-sm flex items-center justify-center active:scale-90 transition-all"
+                title="ইনবক্স"
+              >
+                <i className="bx bx-bell text-xl" />
+                {unreadInboxCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-emerald-600 text-white text-[9px] font-black min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
+                    {unreadInboxCount > 9 ? '9+' : unreadInboxCount}
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -251,8 +265,13 @@ export default function HomePage() {
                     onClick={() => handleMenuClick(item)}
                     className="flex flex-col items-center group"
                   >
-                    <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
+                    <div className="relative bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-2xl shadow-md border-[2.5px] border-primary-600/80 group-hover:border-primary-700 group-hover:shadow-lg group-hover:-translate-y-1 group-active:scale-95 transition-all duration-200 w-14 h-14 flex items-center justify-center">
                       <i className={`bx ${item.icon} text-3xl text-primary-700`} />
+                      {item.isInbox && unreadInboxCount > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 bg-emerald-600 text-white text-[9px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-pulse">
+                          {unreadInboxCount > 9 ? '9+' : unreadInboxCount}
+                        </span>
+                      )}
                     </div>
                     <span className="text-[11px] mt-1.5 font-extrabold text-gray-800 leading-tight">
                       {item.label}
