@@ -31,8 +31,7 @@ const InboxPage = lazy(loadInbox);
 const ProfilePage = lazy(loadProfile);
 const AboutPage = lazy(loadAbout);
 
-const NAV_PAGES = ['home-page', 'apply-page', 'inbox-page', 'profile-page'];
-
+const NAV_PAGES = ['home-page', 'apply-page', 'cashout-page', 'inbox-page', 'profile-page'];
 function FullLoader({ brandName }) {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#f4f5f7]">
