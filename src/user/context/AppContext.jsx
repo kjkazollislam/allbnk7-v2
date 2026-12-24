@@ -326,30 +326,39 @@ export function AppProvider({ children }) {
     [markAllNotificationsAsRead]
   );
 
-  // Show Install App Popup on Login / New Registration (unless user already installed it)
+  // Standalone / Installed App Status Check
+  const isStandalone = useMemo(() => {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true ||
+      document.referrer.includes('android-app://')
+    );
+  }, []);
+
+  const isAppInstalled = useMemo(() => {
+    if (isStandalone) return true;
+    if (localStorage.getItem('pwa_installed_global') === 'true') return true;
+    if (loggedPhone && localStorage.getItem('pwa_installed_user_' + loggedPhone) === 'true') return true;
+    if (currentUser?.appInstalled === true) return true;
+    return false;
+  }, [isStandalone, loggedPhone, currentUser]);
+
+  // Force Install App Popup on every new browser visit if user has NOT installed the app
   useEffect(() => {
     if (!loggedPhone || activePage !== 'home-page' || !currentUser) return;
+    if (isAppInstalled) return;
 
-    const isStandalone =
-      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-      window.navigator.standalone === true;
-    if (isStandalone) return;
-
-    const alreadyInstalled =
-      currentUser.appInstalled === true ||
-      localStorage.getItem('pwa_installed_user_' + loggedPhone) === 'true';
-    if (alreadyInstalled) return;
-
-    const sessionKey = 'login_install_shown_' + loggedPhone;
-    if (localStorage.getItem(sessionKey) !== 'true') {
-      localStorage.setItem(sessionKey, 'true');
+    // Session-based check: prompts again whenever user returns after closing browser
+    const sessionKey = 'session_install_shown_' + loggedPhone;
+    if (sessionStorage.getItem(sessionKey) !== 'true') {
+      sessionStorage.setItem(sessionKey, 'true');
       const timer = setTimeout(() => {
         setShowInstallGuide(false);
         setInstallPopupOpen(true);
-      }, 450);
+      }, 500);
       return () => clearTimeout(timer);
     }
-  }, [loggedPhone, activePage, currentUser]);
+  }, [loggedPhone, activePage, currentUser, isAppInstalled]);
 
   const triggerInstallApp = useCallback(async () => {
     const promptEvt = deferredPrompt || window.__deferredInstallPrompt;
@@ -524,8 +533,9 @@ export function AppProvider({ children }) {
     setSearchOpen,
     qrOpen,
     setQrOpen,
+    isStandalone,
+    isAppInstalled,
     installPopupOpen,
-    setInstallPopupOpen,
     showInstallGuide,
     triggerInstallApp,
     skipInstallPopup,
