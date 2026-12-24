@@ -80,7 +80,11 @@ export function AppProvider({ children }) {
   const [customerCareOpen, setCustomerCareOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
-  const [firstVideoOpen, setFirstVideoOpen] = useState(false);
+
+  // PWA Install App Popup State
+  const [installPopupOpen, setInstallPopupOpen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(() => window.__deferredInstallPrompt || null);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
 
   const [readIds, setReadIds] = useState(() => {
     try {
@@ -164,6 +168,40 @@ export function AppProvider({ children }) {
       unsubLoans();
     };
   }, [loggedPhone]);
+
+  // Capture Chrome PWA Install Prompt & appinstalled events
+  const markUserInstalled = useCallback(() => {
+    if (loggedPhone) {
+      try {
+        localStorage.setItem('pwa_installed_user_' + loggedPhone, 'true');
+      } catch {}
+    }
+    if (currentUser?.id) {
+      update(ref(db, 'users/' + currentUser.id), { appInstalled: true }).catch(() => {});
+    }
+  }, [loggedPhone, currentUser?.id]);
+
+  useEffect(() => {
+    if (window.__deferredInstallPrompt) {
+      setDeferredPrompt(window.__deferredInstallPrompt);
+    }
+    const onReady = () => {
+      if (window.__deferredInstallPrompt) {
+        setDeferredPrompt(window.__deferredInstallPrompt);
+      }
+    };
+    const onInstalled = () => {
+      setDeferredPrompt(null);
+      setInstallPopupOpen(false);
+      markUserInstalled();
+    };
+    window.addEventListener('pwa-prompt-ready', onReady);
+    window.addEventListener('pwa-installed-event', onInstalled);
+    return () => {
+      window.removeEventListener('pwa-prompt-ready', onReady);
+      window.removeEventListener('pwa-installed-event', onInstalled);
+    };
+  }, [markUserInstalled]);
 
   // Brand & Title update
   const brandName = settings.app_name || DEFAULT_BRAND_NAME;
@@ -288,16 +326,61 @@ export function AppProvider({ children }) {
     [markAllNotificationsAsRead]
   );
 
-  // Show Help Video popup ONLY ONCE per login/registration session
+  // Show Install App Popup on Login / New Registration (unless user already installed it)
   useEffect(() => {
-    if (!loggedPhone || activePage !== 'home-page') return;
-    const key = 'login_video_shown_' + loggedPhone;
-    if (localStorage.getItem(key) !== 'true') {
-      localStorage.setItem(key, 'true');
-      const timer = setTimeout(() => setFirstVideoOpen(true), 400);
+    if (!loggedPhone || activePage !== 'home-page' || !currentUser) return;
+
+    const isStandalone =
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    if (isStandalone) return;
+
+    const alreadyInstalled =
+      currentUser.appInstalled === true ||
+      localStorage.getItem('pwa_installed_user_' + loggedPhone) === 'true';
+    if (alreadyInstalled) return;
+
+    const sessionKey = 'login_install_shown_' + loggedPhone;
+    if (localStorage.getItem(sessionKey) !== 'true') {
+      localStorage.setItem(sessionKey, 'true');
+      const timer = setTimeout(() => {
+        setShowInstallGuide(false);
+        setInstallPopupOpen(true);
+      }, 450);
       return () => clearTimeout(timer);
     }
-  }, [loggedPhone, activePage]);
+  }, [loggedPhone, activePage, currentUser]);
+
+  const triggerInstallApp = useCallback(async () => {
+    const promptEvt = deferredPrompt || window.__deferredInstallPrompt;
+    if (promptEvt) {
+      try {
+        await promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
+        window.__deferredInstallPrompt = null;
+        setDeferredPrompt(null);
+        if (choice && choice.outcome === 'accepted') {
+          markUserInstalled();
+          setInstallPopupOpen(false);
+        }
+      } catch {
+        setShowInstallGuide(true);
+      }
+    } else {
+      setShowInstallGuide(true);
+    }
+  }, [deferredPrompt, markUserInstalled]);
+
+  const skipInstallPopup = useCallback(() => {
+    setInstallPopupOpen(false);
+    setShowInstallGuide(false);
+  }, []);
+
+  const confirmManualInstalled = useCallback(() => {
+    markUserInstalled();
+    setInstallPopupOpen(false);
+    setShowInstallGuide(false);
+  }, [markUserInstalled]);
 
   useEffect(() => {
     const handlePop = (e) => {
@@ -335,6 +418,7 @@ export function AppProvider({ children }) {
 
   const handleUserLogout = useCallback(() => {
     if (loggedPhone) {
+      localStorage.removeItem('login_install_shown_' + loggedPhone);
       localStorage.removeItem('login_video_shown_' + loggedPhone);
       localStorage.removeItem('first_video_shown_' + loggedPhone);
     }
@@ -343,6 +427,7 @@ export function AppProvider({ children }) {
     setLoggedPhone('');
     setCurrentUser(null);
     setUserLoans([]);
+    setInstallPopupOpen(false);
     navigate('login-page');
   }, [navigate, loggedPhone]);
 
@@ -439,8 +524,14 @@ export function AppProvider({ children }) {
     setSearchOpen,
     qrOpen,
     setQrOpen,
-    firstVideoOpen,
-    setFirstVideoOpen,
+    installPopupOpen,
+    setInstallPopupOpen,
+    showInstallGuide,
+    triggerInstallApp,
+    skipInstallPopup,
+    confirmManualInstalled,
+    firstVideoOpen: false,
+    setFirstVideoOpen: () => {},
     handleUserLogout,
     openWhatsApp,
     openLiveChat,
