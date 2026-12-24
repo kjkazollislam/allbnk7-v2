@@ -6,10 +6,6 @@ export default function SettingsTab() {
   const { settings, saveSetting, uploadToImgBB, openAlert } = useAdmin();
 
   const [whatsapp, setWhatsapp] = useState('01700000000');
-  const [liveChatEnabled, setLiveChatEnabled] = useState('true');
-  const [tawkPropertyId, setTawkPropertyId] = useState('');
-  const [liveChatUrl, setLiveChatUrl] = useState('');
-
   const [helpVideoTitle, setHelpVideoTitle] = useState('স্বাগতম! সাহায্যের প্রয়োজন?');
   const [helpVideoUrl, setHelpVideoUrl] = useState('');
   const [helpVideoText, setHelpVideoText] = useState(
@@ -20,10 +16,6 @@ export default function SettingsTab() {
 
   useEffect(() => {
     setWhatsapp(settings.app_whatsapp || '01700000000');
-    setLiveChatEnabled(settings.app_live_chat_enabled !== 'false' ? 'true' : 'false');
-    setTawkPropertyId(settings.app_tawk_property_id || '');
-    setLiveChatUrl(settings.app_live_chat_url || '');
-
     setHelpVideoTitle(settings.app_help_video_title || 'স্বাগতম! সাহায্যের প্রয়োজন?');
     setHelpVideoText(
       settings.app_help_video_text ||
@@ -41,13 +33,6 @@ export default function SettingsTab() {
   const handleSaveWhatsApp = async () => {
     await saveSetting('app_whatsapp', whatsapp.trim());
     openAlert('সফল!', 'হোয়াটসঅ্যাপ নাম্বার সেভ করা হয়েছে!', 'success');
-  };
-
-  const handleSaveLiveChat = async () => {
-    await saveSetting('app_live_chat_enabled', liveChatEnabled);
-    await saveSetting('app_tawk_property_id', tawkPropertyId.trim());
-    await saveSetting('app_live_chat_url', liveChatUrl.trim());
-    openAlert('সফল!', 'লাইভ চ্যাট (Tawk.to ও ডাইরেক্ট চ্যাট লিংক) সেটিংস সফলভাবে সেভ হয়েছে!', 'success');
   };
 
   const handleSaveHelpVideo = async () => {
@@ -81,83 +66,32 @@ export default function SettingsTab() {
     <div className="space-y-6 animate-fadeIn">
       <div className="border-b border-slate-700 pb-4">
         <h2 className="text-xl sm:text-2xl font-bold text-white">
-          হোয়াটসঅ্যাপ, লাইভ চ্যাট (Tawk.to), ভিডিও ও সার্টিফিকেট সেটআপ
+          হোয়াটসঅ্যাপ, ভিডিও ও সার্টিফিকেট সেটআপ
         </h2>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 w-full">
         {/* WhatsApp */}
-        <div className="bg-admin-card p-4 sm:p-6 rounded-2xl border border-slate-700 w-full flex flex-col justify-between">
-          <div>
-            <h3 className="font-bold text-lg text-white mb-4 flex items-center gap-2">
+        <div className="bg-admin-card p-4 sm:p-6 rounded-2xl border border-slate-700 xl:col-span-2 w-full flex flex-col sm:flex-row sm:items-end gap-4">
+          <div className="flex-1">
+            <h3 className="font-bold text-lg text-white mb-3 flex items-center gap-2">
               <i className="bx bxl-whatsapp text-emerald-400 text-2xl" /> হোয়াটসঅ্যাপ সাপোর্ট নম্বর
             </h3>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">WhatsApp নম্বর (যেমন: 017XXXXXXXX)</label>
-              <input
-                type="tel"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="01700000000"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
-              />
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleSaveWhatsApp}
-            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-colors mt-4"
-          >
-            হোয়াটসঅ্যাপ সেভ করুন
-          </button>
-        </div>
-
-        {/* Live Chat */}
-        <div className="bg-admin-card p-4 sm:p-6 rounded-2xl border border-primary-700/40 w-full space-y-4">
-          <h3 className="font-bold text-lg text-white mb-2 flex items-center gap-2">
-            <i className="bx bx-conversation text-primary-500 text-2xl" /> ফ্লোটিং লাইভ চ্যাট (Tawk.to / Direct Chat)
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">লাইভ চ্যাট স্ট্যাটাস</label>
-              <select
-                value={liveChatEnabled}
-                onChange={(e) => setLiveChatEnabled(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-xs text-white outline-none focus:border-primary-500 font-bold"
-              >
-                <option value="true">চালু (Online / Enabled)</option>
-                <option value="false">বন্ধ (Offline / Disabled)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Tawk.to Property ID (ঐচ্ছিক)</label>
-              <input
-                type="text"
-                value={tawkPropertyId}
-                onChange={(e) => setTawkPropertyId(e.target.value)}
-                placeholder="যেমন: 65a1b2c3d4e5f6/1hijk"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-3 text-xs text-white outline-none focus:border-primary-500"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">
-              সরাসরি লাইভ চ্যাট লিংক (Direct Chat URL / Telegram / Messenger)
-            </label>
+            <label className="block text-xs text-slate-400 mb-1">WhatsApp নম্বর (যেমন: 017XXXXXXXX)</label>
             <input
-              type="text"
-              value={liveChatUrl}
-              onChange={(e) => setLiveChatUrl(e.target.value)}
-              placeholder="https://t.me/your_support অথবা চ্যাট লিংক..."
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-primary-500"
+              type="tel"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="01700000000"
+              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
             />
           </div>
           <button
             type="button"
-            onClick={handleSaveLiveChat}
-            className="w-full bg-primary-700 hover:bg-primary-600 text-white font-bold py-3 rounded-xl transition-colors"
+            onClick={handleSaveWhatsApp}
+            className="w-full sm:w-auto sm:px-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-colors shrink-0"
           >
-            লাইভ চ্যাট সেটিংস সেভ করুন
+            হোয়াটসঅ্যাপ সেভ করুন
           </button>
         </div>
 
