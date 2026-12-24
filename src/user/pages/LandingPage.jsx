@@ -12,6 +12,8 @@ export default function LandingPage() {
     navigate,
     setCustomerCareOpen,
     openWhatsApp,
+    isAppInstalled,
+    triggerInstallApp,
     lang,
     changeAppLanguage,
     t,
@@ -76,6 +78,32 @@ export default function LandingPage() {
         </div>
       </header>
 
+      {/* Top Official App Download Showcase Card */}
+      {!isAppInstalled && (
+        <div className="max-w-5xl mx-auto px-4 pt-4 w-full">
+          <div className="bg-gradient-to-r from-emerald-900 via-primary-800 to-primary-700 rounded-2xl p-4 sm:p-5 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-400/40">
+            <div className="flex items-center gap-3.5 text-left w-full sm:w-auto">
+              <img
+                src="./icon-192.png"
+                alt={brandName}
+                className="w-12 h-12 rounded-2xl border-2 border-white/80 bg-white p-0.5 shadow-md shrink-0"
+              />
+              <div>
+                <h3 className="font-extrabold text-sm sm:text-base text-white">{t.landingAppCardTitle}</h3>
+                <p className="text-[11px] sm:text-xs text-emerald-100 mt-0.5">{t.landingAppCardSub}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={triggerInstallApp}
+              className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs sm:text-sm rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 shrink-0"
+            >
+              <i className="bx bx-download text-lg" /> {t.downloadAppBtn}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Hero Section */}
       <section className="w-full bg-gradient-to-br from-[#ecfdf5] via-[#f0fdf9] to-[#f4f5f7] py-12 md:py-20 px-4 md:px-12 border-b border-primary-100 relative overflow-hidden">
         <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
@@ -89,21 +117,30 @@ export default function LandingPage() {
             {t.lHeroSub}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
             <button
               type="button"
               onClick={() => navigate('register-page')}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm md:text-base text-white bg-gradient-to-r from-primary-800 via-primary-600 to-primary-500 shadow-[0_10px_25px_rgba(5,150,105,0.35)] hover:shadow-[0_15px_30px_rgba(5,150,105,0.5)] hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-sm md:text-base text-white bg-gradient-to-r from-primary-800 via-primary-600 to-primary-500 shadow-[0_10px_25px_rgba(5,150,105,0.35)] hover:shadow-[0_15px_30px_rgba(5,150,105,0.5)] hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
               <i className="bx bx-user-plus text-xl" /> {t.lRegisterFull}
             </button>
             <button
               type="button"
               onClick={() => navigate('login-page')}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl font-extrabold text-sm md:text-base text-primary-800 bg-white hover:bg-primary-50 border-2 border-primary-300 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-sm md:text-base text-primary-800 bg-white hover:bg-primary-50 border-2 border-primary-300 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
               <i className="bx bx-log-in-circle text-xl" /> {t.lLogin}
             </button>
+            {!isAppInstalled && (
+              <button
+                type="button"
+                onClick={triggerInstallApp}
+                className="w-full sm:w-auto px-7 py-4 rounded-2xl font-extrabold text-sm md:text-base text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2 border border-white/30"
+              >
+                <i className="bx bx-download text-xl" /> {t.downloadAppBtn}
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-8 text-left">
