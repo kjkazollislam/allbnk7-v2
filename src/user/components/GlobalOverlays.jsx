@@ -150,7 +150,7 @@ export default function GlobalOverlays() {
 
   const closeFirstVideo = () => {
     if (loggedPhone) {
-      localStorage.setItem('first_video_shown_' + loggedPhone, 'true');
+      localStorage.setItem('login_video_shown_' + loggedPhone, 'true');
     }
     setFirstVideoOpen(false);
   };
