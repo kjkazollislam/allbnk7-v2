@@ -1,55 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import CustomSelectModal from '../components/CustomSelectModal';
-
-const AMOUNT_OPTIONS = [
-  { value: '5000', label: '৫,০০০ টাকা' },
-  { value: '10000', label: '১০,০০০ টাকা' },
-  { value: '15000', label: '১৫,০০০ টাকা' },
-  { value: '20000', label: '২০,০০০ টাকা' },
-  { value: '25000', label: '২৫,০০০ টাকা' },
-  { value: '30000', label: '৩০,০০০ টাকা' },
-  { value: '40000', label: '৪০,০০০ টাকা' },
-  { value: '50000', label: '৫০,০০০ টাকা' },
-  { value: '70000', label: '৭০,০০০ টাকা' },
-  { value: '80000', label: '৮০,০০০ টাকা' },
-  { value: '100000', label: '১,০০,০০০ টাকা (১ লক্ষ)' },
-  { value: '150000', label: '১,৫০,০০০ টাকা (দেড় লক্ষ)' },
-  { value: '200000', label: '২,০০,০০০ টাকা (২ লক্ষ)' },
-  { value: '250000', label: '২,৫০,০০০ টাকা (আড়াই লক্ষ)' },
-  { value: '300000', label: '৩,০০,০০০ টাকা (তিন লক্ষ)' },
-  { value: '400000', label: '৪,০০,০০০ টাকা (চার লক্ষ)' },
-  { value: '500000', label: '৫,০০,০০০ টাকা (পাঁচ লক্ষ)' },
-];
-
-const DURATION_OPTIONS = [
-  { value: '3', label: '৩ মাস' },
-  { value: '6', label: '৬ মাস' },
-  { value: '9', label: '৯ মাস' },
-  { value: '12', label: '১২ মাস' },
-  { value: '18', label: '১৮ মাস' },
-  { value: '24', label: '২৪ মাস (২ বছর)' },
-  { value: '36', label: '৩৬ মাস (৩ বছর)' },
-];
-
-const REASON_OPTIONS = [
-  { value: 'ক্ষুদ্র ও মাঝারি ব্যবসা পরিচালনা', label: '১. ক্ষুদ্র ও মাঝারি ব্যবসা পরিচালনা' },
-  { value: 'কৃষি কাজ, খামার ও পোল্ট্রি ব্যবসা', label: '২. কৃষি কাজ, খামার ও পোল্ট্রি ব্যবসা' },
-  { value: 'জরুরি চিকিৎসা ও হাসপাতাল খরচ', label: '৩. জরুরি চিকিৎসা ও হাসপাতাল খরচ' },
-  { value: 'প্রবাস গমন ও ভিসা প্রসেসিং', label: '৪. প্রবাস গমন ও ভিসা প্রসেসিং' },
-  { value: 'বাড়ি নির্মাণ, ফ্ল্যাট বা ঘর মেরামত', label: '৫. বাড়ি নির্মাণ, ফ্ল্যাট বা ঘর মেরামত' },
-  { value: 'সন্তানদের উচ্চশিক্ষা ও ভর্তি ফি', label: '৬. সন্তানদের উচ্চশিক্ষা ও ভর্তি ফি' },
-  { value: 'মোটরসাইকেল, গাড়ি বা বাণিজ্যিক যানবাহন ক্রয়', label: '৭. মোটরসাইকেল, গাড়ি বা বাণিজ্যিক যানবাহন ক্রয়' },
-  { value: 'পূর্বের বকেয়া ঋণ বা মহাজনি দেনা পরিশোধ', label: '৮. পূর্বের বকেয়া ঋণ বা মহাজনি দেনা পরিশোধ' },
-  { value: 'বিবাহ বা পারিবারিক অনুষ্ঠানের খরচ', label: '৯. বিবাহ বা পারিবারিক অনুষ্ঠানের খরচ' },
-  { value: 'ফ্রিল্যান্সিং সরঞ্জাম ও ব্যক্তিগত জরুরি প্রয়োজন', label: '১০. ফ্রিল্যান্সিং সরঞ্জাম ও ব্যক্তিগত জরুরি প্রয়োজন' },
-];
+import { AMOUNT_VALUES, DURATION_VALUES, LOAN_REASONS } from '../../shared/translations';
 
 export default function ApplyLoanPage() {
-  const { settings, navigate, updateCurrentLoan, showPopup } = useApp();
+  const { settings, navigate, updateCurrentLoan, showPopup, lang, t, formatNum } = useApp();
   const [amount, setAmount] = useState('');
   const [duration, setDuration] = useState('');
   const [reason, setReason] = useState('');
+
+  const amountOptions = useMemo(
+    () =>
+      AMOUNT_VALUES.map((amt) => ({
+        value: String(amt),
+        label: `${formatNum(amt)} ${t.taka}`,
+      })),
+    [formatNum, t.taka]
+  );
+
+  const durationOptions = useMemo(
+    () =>
+      DURATION_VALUES.map((d) => ({
+        value: String(d),
+        label: `${formatNum(d)} ${t.month}`,
+      })),
+    [formatNum, t.month]
+  );
+
+  const reasonOptions = useMemo(() => {
+    const list = LOAN_REASONS[lang === 'en' ? 'en' : 'bn'];
+    return list.map((label, idx) => ({
+      value: LOAN_REASONS.bn[idx],
+      label: `${formatNum(idx + 1)}. ${label}`,
+    }));
+  }, [lang, formatNum]);
 
   const handleApply = (e) => {
     e.preventDefault();
@@ -57,7 +41,7 @@ export default function ApplyLoanPage() {
     const numDuration = parseInt(duration, 10);
 
     if (!numAmount || !numDuration || !reason) {
-      showPopup('ত্রুটি', 'অনুগ্রহ করে লোন এমাউন্ট, মেয়াদ এবং কারণ সিলেক্ট করুন।', 'error');
+      showPopup(t.error, t.applyMissing, 'error');
       return;
     }
 
@@ -79,13 +63,13 @@ export default function ApplyLoanPage() {
   return (
     <div className="flex flex-col min-h-screen bg-body animate-fadeIn">
       <div
-        className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md z-50 shrink-0 sticky top-0"
+        className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md z-40 shrink-0 sticky top-0"
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
       >
         <button type="button" onClick={() => navigate('home-page')} className="hover:-translate-y-1 transition-transform">
           <i className="bx bx-arrow-back text-2xl" />
         </button>
-        <span className="font-bold text-base tracking-wide">লোন এপ্লিকেশন</span>
+        <span className="font-bold text-base tracking-wide">{t.applyHeader}</span>
         <button type="button" onClick={() => navigate('profile-page')} className="hover:-translate-y-1 transition-transform">
           <i className="bx bx-user text-2xl" />
         </button>
@@ -94,34 +78,34 @@ export default function ApplyLoanPage() {
       <div className="flex-1 overflow-y-auto ios-scroll px-4 pt-6 pb-28 flex justify-center">
         <div className="w-full max-w-md bg-white shadow-xl rounded-2xl p-6 border-t-4 border-primary-700 h-fit">
           <h2 className="text-center text-xl font-bold text-gray-800 mb-6 flex justify-center items-center gap-2">
-            <i className="bx bx-edit text-primary-700" /> লোন ফর্ম
+            <i className="bx bx-edit text-primary-700" /> {t.applyFormTitle}
           </h2>
 
           <form onSubmit={handleApply} className="space-y-5 text-left">
             <CustomSelectModal
-              label="লোনের পরিমাণ (সর্বোচ্চ ৫ লক্ষ):"
+              label={t.applyAmountLabel}
               icon="bx-money"
-              placeholder="নির্বাচন করুন"
+              placeholder={t.select}
               value={amount}
-              options={AMOUNT_OPTIONS}
+              options={amountOptions}
               onChange={setAmount}
             />
 
             <CustomSelectModal
-              label="মেয়াদ (মাস):"
+              label={t.applyDurationLabel}
               icon="bx-time-five"
-              placeholder="নির্বাচন করুন"
+              placeholder={t.select}
               value={duration}
-              options={DURATION_OPTIONS}
+              options={durationOptions}
               onChange={setDuration}
             />
 
             <CustomSelectModal
-              label="ঋণ গ্রহণের কারণ:"
+              label={t.applyReasonLabel}
               icon="bx-list-ul"
-              placeholder="লোন নেওয়ার কারণ নির্বাচন করুন"
+              placeholder={t.applyReasonPh}
               value={reason}
-              options={REASON_OPTIONS}
+              options={reasonOptions}
               onChange={setReason}
             />
 
@@ -129,7 +113,7 @@ export default function ApplyLoanPage() {
               type="submit"
               className="w-full bg-gradient-to-r from-primary-800 to-primary-600 text-white py-3.5 rounded-xl flex justify-center items-center gap-2 shadow-lg font-bold mt-6 active:scale-95 transition-transform"
             >
-              <i className="bx bx-check-circle text-xl" /> আবেদন করুন
+              <i className="bx bx-check-circle text-xl" /> {t.applySubmit}
             </button>
           </form>
         </div>
