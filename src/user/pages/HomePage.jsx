@@ -259,8 +259,8 @@ export default function HomePage() {
             </div>
 
             {/* Touch-Swipe Banner Slider */}
-            <div className="mb-8">
-              <div className="relative overflow-hidden group rounded-3xl shadow-md border-2 border-primary-600">
+            <div className="mb-8 -mx-6">
+              <div className="relative w-full aspect-video overflow-hidden rounded-xl shadow-md border border-primary-500/40 bg-gray-900">
                 <div
                   ref={sliderRef}
                   onTouchStart={() => { isPausedRef.current = true; }}
@@ -298,7 +298,7 @@ export default function HomePage() {
                       sliderRef.current.style.scrollSnapType = 'x mandatory';
                     }
                   }}
-                  className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-2 pb-1 bg-white cursor-grab active:cursor-grabbing select-none"
+                  className="flex w-full h-full overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-0 p-0 m-0 cursor-grab active:cursor-grabbing select-none"
                   style={{ scrollBehavior: 'smooth', touchAction: 'pan-y' }}
                 >
                   {banners.map((src, idx) => (
@@ -308,7 +308,7 @@ export default function HomePage() {
                       src={src}
                       alt={`Banner ${idx + 1}`}
                       loading="lazy"
-                      className="w-full shrink-0 snap-center object-cover aspect-video rounded-2xl shadow-sm border border-gray-100 pointer-events-none"
+                      className="w-full h-full shrink-0 snap-center object-cover object-center block pointer-events-none"
                     />
                   ))}
                 </div>
