@@ -2,19 +2,30 @@ import React, { useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 
 export default function InboxPage() {
-  const { visibleInboxItems, navigate, setSearchOpen, markAllNotificationsAsRead } = useApp();
+  const {
+    visibleInboxItems,
+    navigate,
+    setSearchOpen,
+    markAllNotificationsAsRead,
+    t,
+    formatNum,
+    formatStatus,
+  } = useApp();
 
   useEffect(() => {
     markAllNotificationsAsRead();
   }, [markAllNotificationsAsRead]);
 
   return (
-    <div className="flex flex-col bg-body min-h-screen pb-28 animate-fadeIn">
-      <div className="w-full bg-primary-800 text-white px-4 py-4 flex items-center justify-between shadow-md sticky top-0 z-50">
+    <div className="flex flex-col bg-body min-h-screen pb-32 animate-fadeIn">
+      <div
+        className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md sticky top-0 z-40"
+        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
+      >
         <button type="button" onClick={() => navigate('home-page')}>
           <i className="bx bx-arrow-back text-2xl" />
         </button>
-        <span className="font-bold text-base tracking-wide">ইনবক্স ও নোটিফিকেশন</span>
+        <span className="font-bold text-base tracking-wide">{t.inHeader}</span>
         <button type="button" onClick={() => setSearchOpen(true)}>
           <i className="bx bx-search text-2xl" />
         </button>
@@ -24,10 +35,10 @@ export default function InboxPage() {
         {visibleInboxItems.length > 0 && (
           <div className="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-gray-100 shadow-sm">
             <span className="font-bold text-gray-700 text-xs flex items-center gap-1.5">
-              <i className="bx bxs-bell-ring text-primary-600 text-base" /> ইনবক্স ও নোটিফিকেশন তালিকা
+              <i className="bx bxs-bell-ring text-primary-600 text-base" /> {t.inListTitle}
             </span>
             <span className="text-[11px] font-extrabold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-100">
-              {visibleInboxItems.length.toLocaleString('bn-BD')} টি নোটিফিকেশন
+              {formatNum(visibleInboxItems.length)} {t.inCountSuffix}
             </span>
           </div>
         )}
@@ -35,7 +46,7 @@ export default function InboxPage() {
         <div className="space-y-3">
           {visibleInboxItems.length === 0 ? (
             <div className="bg-white p-8 rounded-2xl text-center text-xs text-gray-400 border border-gray-100 shadow-sm">
-              কোনো নোটিফিকেশন নেই
+              {t.inEmpty}
             </div>
           ) : (
             visibleInboxItems.map((item) => {
@@ -78,13 +89,13 @@ export default function InboxPage() {
                     </div>
                     <div>
                       <h4 className="font-bold text-gray-800 text-xs">
-                        {isCashout ? 'ক্যাশ আউট / সঞ্চয় জমা' : 'লোন আবেদন'} — ৳ {item.amount}
+                        {isCashout ? t.inCashoutTx : t.inLoanTx} — ৳ {formatNum(item.amount)}
                       </h4>
                       <p className="text-[11px] text-gray-500">TrxID: {item.trx}</p>
                     </div>
                   </div>
                   <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${statusColor}`}>
-                    {item.status}
+                    {formatStatus(item.status)}
                   </span>
                 </div>
               );
@@ -92,8 +103,6 @@ export default function InboxPage() {
           )}
         </div>
       </div>
-
-      
     </div>
   );
 }
