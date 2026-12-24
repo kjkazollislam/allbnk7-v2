@@ -249,13 +249,35 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                {bankItems.map((bank) => (
+                {bankItems.map((bank, idx) => (
                   <div
                     key={bank.key}
                     onClick={() => selectBankAndNavigate(bank.name, 'apply-page')}
                     className="bank-floating-card rounded-2xl overflow-hidden cursor-pointer flex flex-col active:scale-95 transition-transform"
                   >
-                    <div className="bank-logo-box">
+                    <div className="bank-logo-box relative">
+                      {idx < 3 && (
+                        <span className="hot-fire-badge absolute top-1 right-1 z-10 px-1.5 py-0.5 rounded-full flex items-center gap-0.5 pointer-events-none">
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="hot-flame-icon w-3 h-3 shrink-0"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M12.5 2C12.5 2 18 6.5 18 12.2C18 16.5 15.2 20 12 20C8.8 20 6 16.8 6 12.8C6 9.8 7.8 7.2 9.2 5.8C9.2 5.8 8.8 8.6 10.6 9.6C10.2 6.6 12.5 2 12.5 2Z"
+                              fill="#fef08a"
+                            />
+                            <path
+                              d="M12 11.5C12 11.5 14.5 13.6 14.5 16C14.5 17.8 13.4 19.2 12 19.2C10.6 19.2 9.5 17.8 9.5 16C9.5 14.2 11 12.8 12 11.5Z"
+                              fill="#ffffff"
+                            />
+                          </svg>
+                          <span className="text-[9px] font-black leading-none tracking-wide">
+                            {lang === 'en' ? 'HOT' : 'হট'}
+                          </span>
+                        </span>
+                      )}
                       <img src={bank.logo} alt={bank.name} loading="lazy" />
                     </div>
                     <div className="bank-name-bar truncate">{bank.name}</div>
