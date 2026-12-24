@@ -65,6 +65,8 @@ export default function HomePage() {
     setSearchOpen,
     setCustomerCareOpen,
     unreadInboxCount,
+    isAppInstalled,
+    triggerInstallApp,
     showPopup,
   } = useApp();
 
@@ -501,7 +503,32 @@ export default function HomePage() {
           </section>
 
           {/* Plate 8: Full-Width Footer */}
-          <footer className="w-full bg-white text-gray-800 pt-10 text-left border-t-4 border-primary-600">
+          <footer className="w-full bg-white text-gray-800 pt-6 text-left border-t-4 border-primary-600">
+            {/* Dedicated App Download Strip before Footer content */}
+            {!isAppInstalled && (
+              <div className="max-w-xl mx-auto px-4 mb-6">
+                <div className="bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 rounded-2xl p-4 text-white shadow-md flex items-center justify-between gap-3 text-left border border-emerald-400/30">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src="./icon-192.png"
+                      alt={brandName}
+                      className="w-10 h-10 rounded-xl bg-white p-0.5 border border-white/80 shrink-0 shadow"
+                    />
+                    <div className="min-w-0">
+                      <h4 className="font-extrabold text-xs sm:text-sm truncate">{t.footerInstallBanner}</h4>
+                      <p className="text-[10px] text-emerald-100 truncate">{t.footerInstallSub}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={triggerInstallApp}
+                    className="shrink-0 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5"
+                  >
+                    <i className="bx bx-download text-base" /> {t.footerInstallBtn}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="max-w-xl mx-auto px-5 pb-8 grid grid-cols-1 sm:grid-cols-2 gap-7">
               <div className="space-y-3 sm:col-span-2">
                 <div className="flex items-center gap-2.5">
