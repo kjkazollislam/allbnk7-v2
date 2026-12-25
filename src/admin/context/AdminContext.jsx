@@ -31,6 +31,7 @@ export function AdminProvider({ children }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loanFilterInit, setLoanFilterInit] = useState('all');
   const [cashoutFilterInit, setCashoutFilterInit] = useState('all');
+  const [savingsFilterInit, setSavingsFilterInit] = useState('all');
   const [userFilterInit, setUserFilterInit] = useState('all');
 
   const [deviceLogs, setDeviceLogs] = useState(() => {
@@ -220,7 +221,6 @@ export function AdminProvider({ children }) {
     [settings.user_notifications, saveSetting]
   );
 
-  // ImgBB Upload Helper (Admin Panel ONLY)
   const uploadToImgBB = useCallback(
     async (file) => {
       if (!file) return null;
@@ -257,6 +257,7 @@ export function AdminProvider({ children }) {
   const switchTabWithFilter = useCallback((tabId, filterVal = 'all') => {
     if (tabId === 'loan-apply') setLoanFilterInit(filterVal);
     if (tabId === 'cashouts') setCashoutFilterInit(filterVal);
+    if (tabId === 'savings') setSavingsFilterInit(filterVal);
     if (tabId === 'users') setUserFilterInit(filterVal);
     setActiveTab(tabId);
     window.scrollTo(0, 0);
@@ -274,11 +275,15 @@ export function AdminProvider({ children }) {
   );
 
   const pendingLoansCount = useMemo(
-    () => loans.filter((l) => l.status === 'পেন্ডিং' && l.type !== 'CASHOUT').length,
+    () => loans.filter((l) => l.status === 'পেন্ডিং' && (!l.type || l.type === 'LOAN')).length,
     [loans]
   );
   const pendingCashoutsCount = useMemo(
     () => loans.filter((l) => l.status === 'পেন্ডিং' && l.type === 'CASHOUT').length,
+    [loans]
+  );
+  const pendingSavingsCount = useMemo(
+    () => loans.filter((l) => l.status === 'পেন্ডিং' && l.type === 'SAVINGS').length,
     [loans]
   );
 
@@ -296,9 +301,11 @@ export function AdminProvider({ children }) {
     switchTabWithFilter,
     loanFilterInit,
     cashoutFilterInit,
+    savingsFilterInit,
     userFilterInit,
     pendingLoansCount,
     pendingCashoutsCount,
+    pendingSavingsCount,
     modal,
     openAlert,
     openConfirm,
