@@ -21,7 +21,29 @@ export default function MenuIcon({ id }) {
         </svg>
       );
 
-    // ২. ক্যাশ আউট — কর্পোরেট কার্ড ও টাকা উত্তোলনের তীর
+    // ২. সঞ্চয় জমা — কর্পোরেট রিজার্ভ গ্রোথ চার্ট ও ৪.৫% গোল্ড সিল
+    case 'savings':
+      return (
+        <svg viewBox="0 0 36 36" className="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect
+            x="4.5"
+            y="6"
+            width="27"
+            height="24"
+            rx="4"
+            fill="currentColor"
+            fillOpacity="0.14"
+            stroke="currentColor"
+            strokeWidth="2.1"
+          />
+          <path d="M9.5 24V19M15 24V15.5M20.5 24V13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M9.5 15L15 11.5L20.5 9.5L25.5 7.5" stroke="#059669" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="26.5" cy="24.5" r="6" fill="#059669" stroke="#ffffff" strokeWidth="1.7" />
+          <path d="M26.5 21.5V27.5M24 24.5H29" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" />
+        </svg>
+      );
+
+    // ক্যাশ আউট — কর্পোরেট কার্ড ও টাকা উত্তোলনের তীর
     case 'cashout':
       return (
         <svg viewBox="0 0 36 36" className="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
