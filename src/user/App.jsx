@@ -12,6 +12,7 @@ const loadNidVerify = () => import('./pages/NidVerifyPage');
 const loadSummary = () => import('./pages/SummaryPage');
 const loadDeposit = () => import('./pages/DepositPage');
 const loadCashout = () => import('./pages/CashoutPage');
+const loadSavings = () => import('./pages/SavingsPage');
 const loadMyLoans = () => import('./pages/MyLoansPage');
 const loadInbox = () => import('./pages/InboxPage');
 const loadProfile = () => import('./pages/ProfilePage');
@@ -26,12 +27,14 @@ const NidVerifyPage = lazy(loadNidVerify);
 const SummaryPage = lazy(loadSummary);
 const DepositPage = lazy(loadDeposit);
 const CashoutPage = lazy(loadCashout);
+const SavingsPage = lazy(loadSavings);
 const MyLoansPage = lazy(loadMyLoans);
 const InboxPage = lazy(loadInbox);
 const ProfilePage = lazy(loadProfile);
 const AboutPage = lazy(loadAbout);
 
 const NAV_PAGES = ['home-page', 'apply-page', 'cashout-page', 'inbox-page', 'profile-page'];
+
 function FullLoader({ brandName }) {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#f4f5f7]">
@@ -60,6 +63,7 @@ export default function App() {
     const timer = setTimeout(() => {
       loadHome();
       loadApply();
+      loadSavings();
       loadInbox();
       loadProfile();
       loadCashout();
@@ -100,6 +104,8 @@ export default function App() {
         return <DepositPage />;
       case 'cashout-page':
         return <CashoutPage />;
+      case 'savings-page':
+        return <SavingsPage />;
       case 'my-loans-page':
         return <MyLoansPage />;
       case 'inbox-page':
