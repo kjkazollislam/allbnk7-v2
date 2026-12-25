@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   db,
   ref,
@@ -25,6 +25,8 @@ import {
   translateDuration,
   BANK_NAMES_EN,
 } from '../../shared/translations';
+
+const HOT_BANK_RATES = [2.1, 2.15, 2.1];
 
 const AppContext = createContext(null);
 
@@ -73,6 +75,13 @@ export function AppProvider({ children }) {
   const [selectedBank, setSelectedBank] = useState(
     () => localStorage.getItem('selected_bank_name') || 'পূবালী ব্যাংক'
   );
+  const [selectedBankRate, setSelectedBankRate] = useState(() => {
+    const saved = localStorage.getItem('selected_bank_rate');
+    if (saved !== null && saved !== '' && !Number.isNaN(Number(saved))) {
+      return Number(saved);
+    }
+    return null;
+  });
 
   // Overlays & Modals State
   const [spinnerVisible, setSpinnerVisible] = useState(false);
@@ -93,15 +102,16 @@ export function AppProvider({ children }) {
   const [isStandalone, setIsStandalone] = useState(checkIsStandalone);
 
   useEffect(() => {
+    if (!window.matchMedia) return;
     const mql = window.matchMedia('(display-mode: standalone)');
     const onChange = (e) => setIsStandalone(e.matches || window.navigator.standalone === true);
-    if (mql && mql.addEventListener) {
+    if (mql.addEventListener) {
       mql.addEventListener('change', onChange);
       return () => mql.removeEventListener('change', onChange);
     }
   }, []);
 
-  // 2. Track if user has installed once from browser (to permanently silence intrusive popup)
+  // 2. Track if user has installed once from browser (silences intrusive auto popup)
   const [hasInstalledOnce, setHasInstalledOnce] = useState(() => {
     try {
       return (
@@ -116,6 +126,25 @@ export function AppProvider({ children }) {
   const [installPopupOpen, setInstallPopupOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(() => window.__deferredInstallPrompt || null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
+
+  // 3. Global App Download / Installing Animation State ('idle' | 'downloading' | 'success')
+  const [installStatus, setInstallStatus] = useState('idle');
+  const [installProgress, setInstallProgress] = useState(0);
+  const progressTimerRef = useRef(null);
+  const fallbackTimerRef = useRef(null);
+
+  const clearInstallTimers = useCallback(() => {
+    if (progressTimerRef.current) {
+      clearInterval(progressTimerRef.current);
+      progressTimerRef.current = null;
+    }
+    if (fallbackTimerRef.current) {
+      clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearInstallTimers(), [clearInstallTimers]);
 
   const [readIds, setReadIds] = useState(() => {
     try {
@@ -200,7 +229,7 @@ export function AppProvider({ children }) {
     };
   }, [loggedPhone]);
 
-  // Capture Chrome PWA Install Prompt & appinstalled events
+  // Mark installed helper
   const markUserInstalled = useCallback(() => {
     setHasInstalledOnce(true);
     try {
@@ -215,6 +244,43 @@ export function AppProvider({ children }) {
     }
   }, [loggedPhone, currentUser?.id]);
 
+  const finishInstallSuccess = useCallback(() => {
+    clearInstallTimers();
+    setInstallProgress(100);
+    setInstallStatus('success');
+    setInstallPopupOpen(false);
+    setShowInstallGuide(false);
+    markUserInstalled();
+  }, [clearInstallTimers, markUserInstalled]);
+
+  const startDownloadAnimation = useCallback(() => {
+    clearInstallTimers();
+    setInstallPopupOpen(false);
+    setShowInstallGuide(false);
+    setInstallStatus('downloading');
+    setInstallProgress(10);
+
+    progressTimerRef.current = setInterval(() => {
+      setInstallProgress((prev) => {
+        if (prev >= 92) return 92;
+        const step = Math.floor(Math.random() * 6) + 4;
+        return Math.min(92, prev + step);
+      });
+    }, 380);
+
+    // Safe fallback if browser finishes silently without firing appinstalled
+    fallbackTimerRef.current = setTimeout(() => {
+      finishInstallSuccess();
+    }, 9500);
+  }, [clearInstallTimers, finishInstallSuccess]);
+
+  const closeInstallStatus = useCallback(() => {
+    clearInstallTimers();
+    setInstallStatus('idle');
+    setInstallProgress(0);
+  }, [clearInstallTimers]);
+
+  // Capture Chrome PWA Install Prompt & appinstalled events
   useEffect(() => {
     if (window.__deferredInstallPrompt) {
       setDeferredPrompt(window.__deferredInstallPrompt);
@@ -226,8 +292,7 @@ export function AppProvider({ children }) {
     };
     const onInstalled = () => {
       setDeferredPrompt(null);
-      setInstallPopupOpen(false);
-      markUserInstalled();
+      finishInstallSuccess();
     };
     window.addEventListener('pwa-prompt-ready', onReady);
     window.addEventListener('pwa-installed-event', onInstalled);
@@ -235,7 +300,7 @@ export function AppProvider({ children }) {
       window.removeEventListener('pwa-prompt-ready', onReady);
       window.removeEventListener('pwa-installed-event', onInstalled);
     };
-  }, [markUserInstalled]);
+  }, [finishInstallSuccess]);
 
   // Brand & Title update
   const brandName = settings.app_name || DEFAULT_BRAND_NAME;
@@ -360,10 +425,7 @@ export function AppProvider({ children }) {
     [markAllNotificationsAsRead]
   );
 
-  // AUTOMATIC INSTALL POPUP LOGIC:
-  // 1. Inside Standalone App => NEVER show popup!
-  // 2. Already installed once => NEVER show popup!
-  // 3. User in browser who hasn't installed => Prompts each new session on Home page
+  // Automatic Install Popup on browser session if NOT already installed once
   useEffect(() => {
     if (isStandalone) return;
     if (hasInstalledOnce) return;
@@ -389,8 +451,7 @@ export function AppProvider({ children }) {
         window.__deferredInstallPrompt = null;
         setDeferredPrompt(null);
         if (choice && choice.outcome === 'accepted') {
-          markUserInstalled();
-          setInstallPopupOpen(false);
+          startDownloadAnimation();
         }
       } catch {
         setShowInstallGuide(true);
@@ -400,7 +461,7 @@ export function AppProvider({ children }) {
       setShowInstallGuide(true);
       setInstallPopupOpen(true);
     }
-  }, [deferredPrompt, markUserInstalled]);
+  }, [deferredPrompt, startDownloadAnimation]);
 
   const skipInstallPopup = useCallback(() => {
     setInstallPopupOpen(false);
@@ -408,10 +469,11 @@ export function AppProvider({ children }) {
   }, []);
 
   const confirmManualInstalled = useCallback(() => {
-    markUserInstalled();
-    setInstallPopupOpen(false);
-    setShowInstallGuide(false);
-  }, [markUserInstalled]);
+    startDownloadAnimation();
+    setTimeout(() => {
+      finishInstallSuccess();
+    }, 1800);
+  }, [startDownloadAnimation, finishInstallSuccess]);
 
   useEffect(() => {
     const handlePop = (e) => {
@@ -458,9 +520,16 @@ export function AppProvider({ children }) {
   }, [navigate]);
 
   const selectBankAndNavigate = useCallback(
-    (bankName, pageId = 'apply-page') => {
+    (bankName, pageId = 'apply-page', customRate = null) => {
       setSelectedBank(bankName);
       localStorage.setItem('selected_bank_name', bankName);
+      if (customRate !== null && customRate !== undefined) {
+        setSelectedBankRate(Number(customRate));
+        localStorage.setItem('selected_bank_rate', String(customRate));
+      } else {
+        setSelectedBankRate(null);
+        localStorage.removeItem('selected_bank_rate');
+      }
       navigate(pageId);
     },
     [navigate]
@@ -476,14 +545,16 @@ export function AppProvider({ children }) {
     showPopup(t.liveChatTitle, t.liveChatSoon, 'info');
   }, [showPopup, t.liveChatTitle, t.liveChatSoon]);
 
+  // First 3 HOT banks carry special lower rates: 2.1%, 2.15%, 2.1%
   const getBankItems = useMemo(() => {
-    return BANKS_CONFIG.map((b) => ({
+    return BANKS_CONFIG.map((b, idx) => ({
       key: b.key,
       logo: settings['bank_' + b.key] || makeBankBannerSvg(b.code, b.c1, b.c2),
       name:
         lang === 'en'
           ? BANK_NAMES_EN[b.key] || b.code
           : settings['bank_name_' + b.key] || b.bn,
+      hotRate: idx < 3 ? HOT_BANK_RATES[idx] : null,
     }));
   }, [settings, lang]);
 
@@ -535,6 +606,7 @@ export function AppProvider({ children }) {
     currentLoan,
     updateCurrentLoan,
     selectedBank,
+    selectedBankRate,
     selectBankAndNavigate,
     visibleInboxItems,
     unreadInboxCount,
@@ -555,6 +627,9 @@ export function AppProvider({ children }) {
     installPopupOpen,
     setInstallPopupOpen,
     showInstallGuide,
+    installStatus,
+    installProgress,
+    closeInstallStatus,
     triggerInstallApp,
     skipInstallPopup,
     confirmManualInstalled,
