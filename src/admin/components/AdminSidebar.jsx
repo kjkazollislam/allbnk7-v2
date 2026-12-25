@@ -8,6 +8,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
     switchTab,
     pendingLoansCount,
     pendingCashoutsCount,
+    pendingSavingsCount,
     logoutAdmin,
   } = useAdmin();
 
@@ -26,6 +27,13 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
       icon: 'bx-wallet',
       badge: pendingCashoutsCount,
       badgeClass: 'bg-purple-500/20 text-purple-400',
+    },
+    {
+      id: 'savings',
+      label: 'সঞ্চয় জমা',
+      icon: 'bx-trending-up',
+      badge: pendingSavingsCount,
+      badgeClass: 'bg-emerald-500/20 text-emerald-400',
     },
     { id: 'users', label: 'ইউজার ও ভেরিফিকেশন', icon: 'bx-group' },
     { id: 'fees', label: 'ফি, সুদ ও পেমেন্ট সেটিং', icon: 'bx-calculator' },
