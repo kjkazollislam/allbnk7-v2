@@ -1,18 +1,41 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import CustomSelectModal from '../components/CustomSelectModal';
-import { BD_PHONE_REGEX, parseAmountToNumber } from '../../shared/helpers';
-import { AMOUNT_VALUES, METHOD_LABELS } from '../../shared/translations';
+import { BANKS_CONFIG, BD_PHONE_REGEX, parseAmountToNumber } from '../../shared/helpers';
+import { AMOUNT_VALUES, BANK_NAMES_EN, METHOD_LABELS } from '../../shared/translations';
 
 export default function CashoutPage() {
-  const { settings, currentUser, userLoans, userBalance, navigate, showPopup, firebaseActions, lang, t, formatNum } =
-    useApp();
+  const {
+    settings,
+    currentUser,
+    userLoans,
+    userBalance,
+    navigate,
+    showPopup,
+    firebaseActions,
+    lang,
+    t,
+    formatNum,
+  } = useApp();
 
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0); // 0=Withdraw Form, 1=Savings Profit Banner & Package, 2=Payment, 3=Success
+  const [withdrawTab, setWithdrawTab] = useState('mobile'); // 'mobile' | 'bank'
+
+  // Common withdraw amount
   const [cashoutAmount, setCashoutAmount] = useState('');
+
+  // Mobile Banking fields
   const [cashoutMethod, setCashoutMethod] = useState('');
   const [cashoutNumber, setCashoutNumber] = useState('');
 
+  // Bank Transfer fields
+  const [bankName, setBankName] = useState('');
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankAccNo, setBankAccNo] = useState('');
+  const [bankBranch, setBankBranch] = useState('');
+  const [bankRouting, setBankRouting] = useState('');
+
+  // Step 1 & 2 (Savings Deposit)
   const [verifyPackage, setVerifyPackage] = useState('');
   const [verifyPhone, setVerifyPhone] = useState('');
   const [verifyMethod, setVerifyMethod] = useState('bKash');
@@ -29,6 +52,18 @@ export default function CashoutPage() {
       { value: 'Rocket', label: lang === 'en' ? 'Rocket' : 'রকেট (Rocket)' },
     ],
     [lang]
+  );
+
+  const bankOptions = useMemo(
+    () =>
+      BANKS_CONFIG.map((b) => ({
+        value: settings['bank_name_' + b.key] || b.bn,
+        label:
+          lang === 'en'
+            ? BANK_NAMES_EN[b.key] || b.code
+            : settings['bank_name_' + b.key] || b.bn,
+      })),
+    [settings, lang]
   );
 
   const verifyPercent = parseFloat(settings.app_verify_fee_percent || '5');
@@ -88,7 +123,6 @@ export default function CashoutPage() {
   const handleInitCashout = (e) => {
     e.preventDefault();
     const amt = parseInt(cashoutAmount, 10);
-    const num = cashoutNumber.trim();
 
     if (!amt || amt < 500) {
       showPopup(t.error, t.coMinErr, 'error');
@@ -98,17 +132,28 @@ export default function CashoutPage() {
       showPopup(t.error, t.coMaxErr(formatNum(userBalance)), 'error');
       return;
     }
-    if (!cashoutMethod) {
-      showPopup(t.warning, t.coMethodErr, 'error');
-      return;
-    }
-    if (!BD_PHONE_REGEX.test(num)) {
-      showPopup(t.error, t.aInvalidPhone, 'error');
-      return;
+
+    if (withdrawTab === 'mobile') {
+      const num = cashoutNumber.trim();
+      if (!cashoutMethod) {
+        showPopup(t.warning, t.coMethodErr, 'error');
+        return;
+      }
+      if (!BD_PHONE_REGEX.test(num)) {
+        showPopup(t.error, t.aInvalidPhone, 'error');
+        return;
+      }
+      setVerifyPhone(num);
+      setVerifyMethod(cashoutMethod);
+    } else {
+      if (!bankName || !bankHolder.trim() || !bankAccNo.trim() || !bankBranch.trim()) {
+        showPopup(t.warning, t.coBankErr, 'error');
+        return;
+      }
+      setVerifyPhone(currentUser?.phone || '');
+      setVerifyMethod('bKash');
     }
 
-    setVerifyPhone(num);
-    setVerifyMethod(cashoutMethod);
     const defaultPkg = getDefaultLoanPackage();
     if (defaultPkg) {
       setVerifyPackage(defaultPkg);
@@ -145,6 +190,13 @@ export default function CashoutPage() {
       return;
     }
 
+    const withdrawDetails =
+      withdrawTab === 'bank'
+        ? `BANK: ${bankName} | A/C: ${bankAccNo.trim()} | ${bankHolder.trim()} | ${bankBranch.trim()}${
+            bankRouting.trim() ? ` | R:${bankRouting.trim()}` : ''
+          }`
+        : `${verifyMethod} (${verifyPhone.trim()})`;
+
     setSubmitting(true);
     try {
       const newCashoutRequest = {
@@ -153,7 +205,8 @@ export default function CashoutPage() {
         phone: currentUser?.phone || '',
         userPhone: currentUser?.phone || '',
         amount: String(cashoutAmount),
-        duration: `${verifyMethod} (${verifyPhone.trim()})`,
+        duration: withdrawDetails,
+        paymentMethod: withdrawTab === 'bank' ? 'Bank' : verifyMethod,
         trx: `${cleanTrx.toUpperCase()} (সঞ্চয় জমা / CASHOUT)`,
         status: 'পেন্ডিং',
         type: 'CASHOUT',
@@ -165,6 +218,11 @@ export default function CashoutPage() {
       setCashoutAmount('');
       setCashoutMethod('');
       setCashoutNumber('');
+      setBankName('');
+      setBankHolder('');
+      setBankAccNo('');
+      setBankBranch('');
+      setBankRouting('');
       setVerifyTrx('');
       setStep(3);
       window.scrollTo(0, 0);
@@ -175,15 +233,9 @@ export default function CashoutPage() {
     }
   };
 
-  const videoRaw = settings.app_verify_video || settings.app_help_video || '';
-  const videoHref = videoRaw
-    ? videoRaw.startsWith('http://') || videoRaw.startsWith('https://')
-      ? videoRaw
-      : 'https://' + videoRaw
-    : 'https://www.youtube.com';
-
   return (
     <div className="flex flex-col bg-[#f4f5f7] min-h-screen pb-32 animate-fadeIn">
+      {/* Header */}
       <div
         className="w-full bg-primary-800 text-white px-4 pb-4 flex items-center justify-between shadow-md sticky top-0 z-40"
         style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}
@@ -199,24 +251,61 @@ export default function CashoutPage() {
         </button>
       </div>
 
+      {/* Step 0: Balance + Mobile Banking / Bank Tabs */}
       {step === 0 && (
         <div className="max-w-md mx-auto pt-4 px-4 w-full">
-          <div className="bg-white border-l-4 border-primary-600 shadow-sm rounded-lg p-3 mb-5">
+          <div className="bg-white border-l-4 border-primary-600 shadow-sm rounded-lg p-3 mb-4">
             <p className="text-primary-700 font-bold text-sm text-center">{t.coTopNote}</p>
           </div>
 
-          <div className="mb-5 text-left">
+          <div className="mb-4 text-left">
             <label className="block text-xs font-bold text-gray-500 mb-1">{t.coAvailBal}</label>
-            <div className="bg-primary-50 rounded-xl py-6 text-center border border-primary-100 shadow-inner">
+            <div className="bg-primary-50 rounded-2xl py-5 text-center border-2 border-primary-100 shadow-inner">
               <h2 className="text-3xl font-black text-primary-700">৳ {formatNum(userBalance)}</h2>
             </div>
           </div>
 
-          <form onSubmit={handleInitCashout} className="space-y-4 text-left bg-white p-5 rounded-2xl shadow-md border border-gray-100">
+          {/* 2-Tab Selector: Left = Mobile Banking, Right = Bank */}
+          <div className="grid grid-cols-2 gap-2.5 mb-4 bg-white p-1.5 rounded-2xl border border-gray-200 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setWithdrawTab('mobile')}
+              className={`py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all ${
+                withdrawTab === 'mobile'
+                  ? 'bg-gradient-to-r from-primary-800 to-primary-600 text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              <i className="bx bx-mobile-alt text-lg" /> {t.coTabMobile}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWithdrawTab('bank')}
+              className={`py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all ${
+                withdrawTab === 'bank'
+                  ? 'bg-gradient-to-r from-primary-800 to-primary-600 text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              <i className="bx bxs-bank text-lg" /> {t.coTabBank}
+            </button>
+          </div>
+
+          {/* Withdraw Form */}
+          <form
+            onSubmit={handleInitCashout}
+            className="space-y-4 text-left bg-white p-5 rounded-2xl shadow-md border border-gray-100 animate-fadeIn"
+          >
+            {/* Common Amount Input + ALL Button */}
             <div>
-              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">{t.coAmountLabel}</label>
+              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                {t.coAmountLabel}
+              </label>
               <div className="flex items-center border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 pr-2 shadow-sm">
-                <span className="pl-4 text-primary-600"><i className="bx bx-money text-xl" /></span>
+                <span className="pl-4 text-primary-600">
+                  <i className="bx bx-money text-xl" />
+                </span>
                 <input
                   type="number"
                   value={cashoutAmount}
@@ -236,29 +325,123 @@ export default function CashoutPage() {
               <p className="text-[10.5px] text-primary-600 font-bold mt-1.5 italic">{t.coMinNote}</p>
             </div>
 
-            <CustomSelectModal
-              label={t.coMethodLabel}
-              icon="bx-transfer-alt"
-              placeholder={t.select}
-              value={cashoutMethod}
-              options={withdrawMethodOptions}
-              onChange={setCashoutMethod}
-            />
-
-            <div>
-              <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">{t.coNumLabel}</label>
-              <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600"><i className="bx bx-user-pin text-xl" /></span>
-                <input
-                  type="tel"
-                  value={cashoutNumber}
-                  onChange={(e) => setCashoutNumber(e.target.value)}
-                  placeholder="01XXXXXXXXX"
-                  required
-                  className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+            {withdrawTab === 'mobile' ? (
+              <>
+                <CustomSelectModal
+                  label={t.coMethodLabel}
+                  icon="bx-transfer-alt"
+                  placeholder={t.select}
+                  value={cashoutMethod}
+                  options={withdrawMethodOptions}
+                  onChange={setCashoutMethod}
                 />
-              </div>
-            </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                    {t.coNumLabel}
+                  </label>
+                  <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                      <i className="bx bx-user-pin text-xl" />
+                    </span>
+                    <input
+                      type="tel"
+                      value={cashoutNumber}
+                      onChange={(e) => setCashoutNumber(e.target.value)}
+                      placeholder="01XXXXXXXXX"
+                      required
+                      className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <CustomSelectModal
+                  label={t.coBankNameLabel}
+                  icon="bxs-bank"
+                  placeholder={t.select}
+                  value={bankName}
+                  options={bankOptions}
+                  onChange={setBankName}
+                />
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                    {t.coBankHolderLabel}
+                  </label>
+                  <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                      <i className="bx bx-user text-xl" />
+                    </span>
+                    <input
+                      type="text"
+                      value={bankHolder}
+                      onChange={(e) => setBankHolder(e.target.value)}
+                      placeholder={t.coBankHolderPh}
+                      required
+                      className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                    {t.coBankAccLabel}
+                  </label>
+                  <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                      <i className="bx bx-credit-card text-xl" />
+                    </span>
+                    <input
+                      type="text"
+                      value={bankAccNo}
+                      onChange={(e) => setBankAccNo(e.target.value)}
+                      placeholder={t.coBankAccPh}
+                      required
+                      className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                    {t.coBankBranchLabel}
+                  </label>
+                  <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                      <i className="bx bx-map text-xl" />
+                    </span>
+                    <input
+                      type="text"
+                      value={bankBranch}
+                      onChange={(e) => setBankBranch(e.target.value)}
+                      placeholder={t.coBankBranchPh}
+                      required
+                      className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                    {t.coBankRoutingLabel}
+                  </label>
+                  <div className="relative border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-600 bg-gray-50 shadow-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                      <i className="bx bx-hash text-xl" />
+                    </span>
+                    <input
+                      type="text"
+                      value={bankRouting}
+                      onChange={(e) => setBankRouting(e.target.value)}
+                      placeholder={t.coBankRoutingPh}
+                      className="w-full pl-11 pr-4 py-3.5 text-sm outline-none bg-transparent font-medium text-gray-800"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             <button
               type="submit"
@@ -270,38 +453,78 @@ export default function CashoutPage() {
         </div>
       )}
 
+      {/* Step 1: Attractive 4.5% Monthly Profit Savings Banner (Replaces Video) + Package Picker */}
       {step === 1 && (
         <div>
           <div className="bg-white py-3 shadow-sm flex justify-center items-center space-x-2">
-            <div className="w-8 h-8 rounded-full bg-primary-700 text-white flex items-center justify-center font-bold text-sm">{formatNum(1)}</div>
+            <div className="w-8 h-8 rounded-full bg-primary-700 text-white flex items-center justify-center font-bold text-sm">
+              {formatNum(1)}
+            </div>
             <div className="w-12 h-1 bg-gray-200" />
-            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">{formatNum(2)}</div>
+            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">
+              {formatNum(2)}
+            </div>
             <div className="w-12 h-1 bg-gray-200" />
-            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">{formatNum(3)}</div>
+            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">
+              {formatNum(3)}
+            </div>
           </div>
 
           <div className="max-w-md mx-auto pt-5 px-4 space-y-4">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-primary-800 text-white p-3 text-sm font-bold flex items-center gap-2">
-                <i className="bx bx-play-circle text-lg" /> {t.coVideoTitle}
-              </div>
-              <a
-                href={videoHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-black aspect-video flex items-center justify-center relative group cursor-pointer"
-              >
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                  <i className="bx bx-play text-4xl text-primary-600 ml-1" />
+            {/* Premium HTML/CSS 4.5% Monthly Savings Profit Banner */}
+            <div className="relative overflow-hidden rounded-3xl p-5 text-white shadow-xl border-2 border-amber-300/70 bg-gradient-to-br from-[#022c22] via-[#065f46] to-[#047857] text-left">
+              <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-amber-400/20 blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-emerald-300/20 blur-2xl pointer-events-none" />
+
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[10.5px] font-extrabold px-3 py-1 rounded-full">
+                    <i className="bx bxs-sparkles" /> {t.coProfitBadge}
+                  </span>
+                  <div className="bg-gradient-to-br from-amber-300 to-amber-500 text-emerald-950 font-black px-3 py-1 rounded-xl text-sm shadow-md shrink-0">
+                    +{formatNum(4.5)}%
+                  </div>
                 </div>
-              </a>
+
+                <h3 className="text-lg sm:text-xl font-extrabold leading-snug text-white mb-2">
+                  {t.coProfitTitle}
+                </h3>
+
+                <p className="text-xs text-emerald-50/95 leading-relaxed mb-4">
+                  {t.coProfitDesc}
+                </p>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="bg-white/10 backdrop-blur border border-white/20 rounded-xl py-2.5 px-1.5 flex flex-col items-center gap-1">
+                    <i className="bx bxs-shield-check text-xl text-emerald-300" />
+                    <span className="text-[10px] font-extrabold leading-tight text-white">
+                      {t.coProfitP1}
+                    </span>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur border border-amber-300/40 rounded-xl py-2.5 px-1.5 flex flex-col items-center gap-1">
+                    <i className="bx bx-trending-up text-xl text-amber-300" />
+                    <span className="text-[10px] font-extrabold leading-tight text-amber-200">
+                      {t.coProfitP2}
+                    </span>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur border border-white/20 rounded-xl py-2.5 px-1.5 flex flex-col items-center gap-1">
+                    <i className="bx bxs-zap text-xl text-emerald-300" />
+                    <span className="text-[10px] font-extrabold leading-tight text-white">
+                      {t.coProfitP3}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="bg-primary-50 border border-primary-200 rounded-xl p-4 text-center">
-              <p className="text-sm text-gray-700">{t.coSaveNote}</p>
+              <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{t.coSaveNote}</p>
             </div>
 
-            <form onSubmit={goToStep2} className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 text-left space-y-4">
+            <form
+              onSubmit={goToStep2}
+              className="bg-white rounded-2xl shadow-md border border-gray-100 p-5 text-left space-y-4"
+            >
               <p className="text-sm font-bold text-gray-600">{t.coPkgIntro}</p>
 
               <CustomSelectModal
@@ -314,9 +537,13 @@ export default function CashoutPage() {
               />
 
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">{t.coMobileLabel}</label>
+                <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                  {t.coMobileLabel}
+                </label>
                 <div className="relative border border-gray-200 rounded-2xl overflow-hidden bg-gray-50 focus-within:ring-2 focus-within:ring-primary-600">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600"><i className="bx bx-phone-call text-xl" /></span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-600">
+                    <i className="bx bx-phone-call text-xl" />
+                  </span>
                   <input
                     type="tel"
                     value={verifyPhone}
@@ -344,14 +571,21 @@ export default function CashoutPage() {
         </div>
       )}
 
+      {/* Step 2: Payment & TrxID (Unchanged) */}
       {step === 2 && (
         <div>
           <div className="bg-white py-3 shadow-sm flex justify-center items-center space-x-2">
-            <div className="w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold text-sm"><i className="bx bx-check" /></div>
+            <div className="w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold text-sm">
+              <i className="bx bx-check" />
+            </div>
             <div className="w-12 h-1 bg-primary-600" />
-            <div className="w-8 h-8 rounded-full bg-primary-800 text-white flex items-center justify-center font-bold text-sm">{formatNum(2)}</div>
+            <div className="w-8 h-8 rounded-full bg-primary-800 text-white flex items-center justify-center font-bold text-sm">
+              {formatNum(2)}
+            </div>
             <div className="w-12 h-1 bg-gray-200" />
-            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">{formatNum(3)}</div>
+            <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm">
+              {formatNum(3)}
+            </div>
           </div>
 
           <div className="max-w-md mx-auto pt-5 px-4 text-left">
@@ -394,7 +628,9 @@ export default function CashoutPage() {
             <div className="bg-primary-50 border-2 border-dashed border-primary-600 rounded-xl p-4 mb-6">
               <p className="text-xs text-gray-600 mb-1">{t.coSendTitle}</p>
               <div className="flex justify-between items-center mb-3">
-                <span className="text-2xl font-black text-primary-800 tracking-wider">{activeVerifyInfo.number}</span>
+                <span className="text-2xl font-black text-primary-800 tracking-wider">
+                  {activeVerifyInfo.number}
+                </span>
                 <button
                   type="button"
                   onClick={copyVerifyNumber}
@@ -435,6 +671,7 @@ export default function CashoutPage() {
         </div>
       )}
 
+      {/* Step 3: Success */}
       {step === 3 && (
         <div className="px-4 pt-4 pb-6">
           <div className="bg-white rounded-3xl shadow-lg p-8 text-center max-w-md mx-auto relative mt-8 border border-gray-100">
