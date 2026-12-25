@@ -12,27 +12,44 @@ export default function LoanCard({ loan, checked, onToggle }) {
   } = useAdmin();
 
   const isCashout = loan.type === 'CASHOUT';
+  const isSavings = loan.type === 'SAVINGS';
+
+  const typeIcon = isSavings
+    ? 'bx-trending-up text-amber-400'
+    : isCashout
+    ? 'bx-up-arrow-circle text-purple-400'
+    : 'bx-money text-emerald-400';
+
+  const typeLabel = isSavings
+    ? 'সঞ্চয় জমা (SAVINGS)'
+    : isCashout
+    ? 'ক্যাশ আউট রিকোয়েস্ট'
+    : 'লোন আবেদন';
+
   const userMobile = loan.phone || loan.userPhone || 'N/A';
   const safeName = loan.name || 'অজানা ইউজার';
-  const pMethodLabel = loan.paymentMethod || (isCashout ? 'উইথড্র' : 'অজানা');
-  const depositLabel = isCashout ? 'জামানত (ক্যাশআউট):' : 'জামানত (লোন):';
+  const pMethodLabel = loan.paymentMethod || (isCashout ? 'উইথড্র' : isSavings ? 'সঞ্চয়' : 'অজানা');
+  const depositLabel = isSavings ? 'সঞ্চয় পরিমাণ:' : isCashout ? 'জামানত (ক্যাশআউট):' : 'জামানত (লোন):';
 
   const handleStatusChange = (newStatus) => {
+    const actionLabel = isSavings ? 'সঞ্চয় জমা' : isCashout ? 'ক্যাশ আউট' : 'লোন আবেদন';
     openConfirm(
-      `আবেদন ${newStatus} কনফার্ম করুন`,
-      `আপনি কি নিশ্চিত যে "${safeName}" এর আবেদনটি ${newStatus} করতে চান?`,
+      `${actionLabel} ${newStatus} কনফার্ম করুন`,
+      `আপনি কি নিশ্চিত যে "${safeName}" এর ${actionLabel}টি ${newStatus} করতে চান?`,
       async () => {
         try {
           await firebaseAdminOps.updateLoan(loan.id, { status: newStatus });
           const targetPhone = loan.phone || loan.userPhone || 'ALL';
           const notifMsg =
             newStatus === 'এপ্রুভড'
-              ? `অভিনন্দন ${safeName}! আপনার আবেদনটি সফলভাবে অনুমোদিত (Approved) হয়েছে এবং ব্যালেন্সে যুক্ত হয়েছে।`
-              : `দুঃখিত ${safeName}, আপনার আবেদনটি যাচাই শেষে বাতিল করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।`;
-          await pushUserNotification(`আবেদন ${newStatus} হয়েছে`, notifMsg, targetPhone);
+              ? isSavings
+                ? `অভিনন্দন ${safeName}! আপনার ৳${loan.amount} সঞ্চয় জমাটি সফলভাবে অনুমোদিত হয়েছে এবং মূল একাউন্টে যুক্ত হয়েছে (মাসিক ৪.৫% মুনাফাসহ)।`
+                : `অভিনন্দন ${safeName}! আপনার আবেদনটি সফলভাবে অনুমোদিত (Approved) হয়েছে এবং ব্যালেন্সে যুক্ত হয়েছে।`
+              : `দুঃখিত ${safeName}, আপনার ${actionLabel}টি যাচাই শেষে বাতিল করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।`;
+          await pushUserNotification(`${actionLabel} ${newStatus} হয়েছে`, notifMsg, targetPhone);
           openAlert(
             'সফল!',
-            `আবেদনটি সফলভাবে ${newStatus} করা হয়েছে এবং ইউজারের ইনবক্সে নোটিফিকেশন পাঠানো হয়েছে!`,
+            `${actionLabel}টি সফলভাবে ${newStatus} করা হয়েছে এবং ইউজারের ইনবক্সে নোটিফিকেশন পাঠানো হয়েছে!`,
             'success'
           );
         } catch {
@@ -43,7 +60,7 @@ export default function LoanCard({ loan, checked, onToggle }) {
   };
 
   const handleDelete = () => {
-    const label = isCashout ? 'ক্যাশ আউট রিকোয়েস্ট' : 'লোন আবেদন';
+    const label = isSavings ? 'সঞ্চয় জমা' : isCashout ? 'ক্যাশ আউট রিকোয়েস্ট' : 'লোন আবেদন';
     openConfirm(
       `${label} ডিলেট কনফার্ম করুন`,
       `আপনি কি নিশ্চিত যে "${safeName}" এর ${label} এর লেনদেন রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?`,
@@ -104,8 +121,8 @@ export default function LoanCard({ loan, checked, onToggle }) {
       <div className="bg-slate-900 rounded-xl p-4 mb-3 flex justify-between items-center border border-slate-800">
         <div>
           <span className="block text-slate-400 text-[10px] font-bold flex items-center gap-1 mb-1 uppercase tracking-wide">
-            <i className={`bx ${isCashout ? 'bx-up-arrow-circle text-purple-400' : 'bx-money text-emerald-400'} text-sm`} />
-            {isCashout ? 'ক্যাশ আউট রিকোয়েস্ট' : 'লোন আবেদন'}
+            <i className={`bx ${typeIcon} text-sm`} />
+            {typeLabel}
           </span>
           <span className="text-emerald-400 font-black text-xl">৳ {loan.amount || 0}</span>
           {loan.depositFee && (
@@ -115,13 +132,20 @@ export default function LoanCard({ loan, checked, onToggle }) {
               </span>
             </div>
           )}
+          {isSavings && (
+            <div className="mt-1">
+              <span className="text-emerald-300 font-bold text-[10px] bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                মাসিক ৪.৫% মুনাফা
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="text-right">
           <span className="block text-slate-400 text-[10px] font-bold mb-1 uppercase tracking-wide">
             মেয়াদ / মেথড
           </span>
-          <span className="text-slate-200 font-semibold text-[11px] bg-slate-800 px-2 py-1 rounded-md border border-slate-700 block">
+          <span className="text-slate-200 font-semibold text-[11px] bg-slate-800 px-2 py-1 rounded-md border border-slate-700 block max-w-[130px] truncate">
             {loan.duration || 'N/A'}
           </span>
           {!isCashout && (
