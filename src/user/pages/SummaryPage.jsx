@@ -1,15 +1,40 @@
 import React, { useMemo } from 'react';
 import { useApp } from '../context/AppContext';
+import { BANKS_CONFIG } from '../../shared/helpers';
+import { BANK_NAMES_EN } from '../../shared/translations';
 
 export default function SummaryPage() {
-  const { settings, currentLoan, navigate, showPopup, lang, t, formatNum } = useApp();
+  const {
+    settings,
+    currentLoan,
+    selectedBank,
+    selectedBankRate,
+    navigate,
+    showPopup,
+    lang,
+    t,
+    formatNum,
+  } = useApp();
 
   const amount = Number(currentLoan.amount) || 0;
   const duration = Number(currentLoan.duration) || 1;
-  const interestRatePercent = parseFloat(settings.app_interest_rate || '3');
+  const isHotBank = selectedBankRate !== null && selectedBankRate !== undefined;
+  const interestRatePercent = isHotBank
+    ? Number(selectedBankRate)
+    : parseFloat(settings.app_interest_rate || '3');
   const interest = Math.round(amount * (interestRatePercent / 100));
   const total = amount + interest;
   const monthlyInstallment = Math.ceil(total / duration);
+
+  const matchedBank = BANKS_CONFIG.find(
+    (b) =>
+      b.bn === selectedBank ||
+      (settings['bank_name_' + b.key] && settings['bank_name_' + b.key] === selectedBank)
+  );
+  const displayBankName =
+    lang === 'en'
+      ? (matchedBank ? BANK_NAMES_EN[matchedBank.key] : selectedBank) || 'Pubali Bank'
+      : selectedBank || 'পূবালী ব্যাংক';
 
   const scheduleList = useMemo(() => {
     const items = [];
@@ -53,10 +78,9 @@ export default function SummaryPage() {
         </button>
       </div>
 
-      {/* Main Content — Always fits cleanly inside screen so button stays visible */}
+      {/* Main Content */}
       <div className="flex-1 min-h-0 px-3 sm:px-4 py-3 flex justify-center items-start overflow-hidden">
         <div className="w-full max-w-md max-h-full mx-auto bg-white shadow-xl rounded-2xl flex flex-col overflow-hidden border-t-4 border-primary-700">
-          {/* Scrollable Details + Schedule */}
           <div className="flex-1 min-h-0 overflow-y-auto custom-scroll ios-scroll p-3.5 space-y-3">
             {/* NID Confirmed Badge */}
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-2.5">
@@ -71,8 +95,18 @@ export default function SummaryPage() {
 
             {/* Loan Details */}
             <div className="bg-primary-50 p-3.5 rounded-xl border border-primary-100 space-y-1">
-              <div className="flex items-center gap-2 text-primary-800 text-xs font-bold mb-1.5 border-b border-primary-200 pb-1">
-                <i className="bx bx-receipt text-base" /> {t.sumDetailsTitle}
+              <div className="flex items-center justify-between gap-2 text-primary-800 text-xs font-bold mb-1.5 border-b border-primary-200 pb-1.5">
+                <span className="flex items-center gap-1.5">
+                  <i className="bx bx-receipt text-base" /> {t.sumDetailsTitle}
+                </span>
+                <span className="flex items-center gap-1 bg-white border border-primary-200 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-primary-800">
+                  {displayBankName}
+                  {isHotBank && (
+                    <span className="hot-fire-badge px-1.5 py-0.5 rounded-full text-[8.5px] font-black leading-none">
+                      {lang === 'en' ? 'HOT' : 'হট'}
+                    </span>
+                  )}
+                </span>
               </div>
               <div className="flex justify-between text-xs py-0.5 text-gray-700">
                 <span>{t.sumBorrowed}</span>
@@ -88,7 +122,7 @@ export default function SummaryPage() {
               </div>
             </div>
 
-            {/* Installment Schedule (Compact Scroll Box) */}
+            {/* Installment Schedule */}
             <div>
               <div className="flex items-center gap-2 text-primary-700 text-xs font-bold mb-1.5">
                 <i className="bx bx-calendar-check text-base" /> {t.sumScheduleTitle}
