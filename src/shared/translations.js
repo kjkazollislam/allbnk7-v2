@@ -167,15 +167,20 @@ export const TRANSLATIONS = {
     zeroBalTitle: 'ব্যালেন্স শূন্য!',
     zeroBalMsg: 'আপনার একাউন্টে ক্যাশ আউট করার মতো পর্যাপ্ত ব্যালেন্স নেই। লোন অনুমোদিত হওয়ার পর জামানতসহ ব্যালেন্স যোগ হবে।',
 
-    // Landing (New A-to-Z Bento Theme)
+    // Landing (Brand New Psychological & High-Power Copy)
     lLogin: 'লগইন করুন',
     lRegister: 'একাউন্ট খুলুন',
     lRegisterFull: 'একাউন্ট খুলুন (ফ্রি)',
-    lBadge: '১০০% ডিজিটাল ব্যাংকিং ও সঞ্চয় প্ল্যাটফর্ম',
-    lHeroTitle1: 'সহজ শর্তে',
-    lHeroTitleHighlight: 'ক্যাশ লোন',
-    lHeroTitle2: 'নিন সর্বোচ্চ ৫,০০,০০০ টাকা পর্যন্ত',
-    lHeroSub: 'বাংলাদেশের শীর্ষ ব্যাংকগুলোর মাধ্যমে মাত্র ৫ মিনিটে তাৎক্ষণিক লোন নিন এবং মাসিক ৪.৫% নিশ্চিত মুনাফায় সঞ্চয় গড়ুন—কোনো কাগজপত্রের ঝামেলা ছাড়াই।',
+    lBadge: '🏛️ প্রিমিয়ার ডিজিটাল ফাইন্যান্স • সর্বোচ্চ ৫ লক্ষ টাকার তহবিল',
+    lHeroTitle1: 'মুহূর্তেই পান',
+    lHeroTitleHighlight: '৫,০০,০০০ টাকা পর্যন্ত',
+    lHeroTitle2: 'সরাসরি ক্যাশ ফান্ড পাওয়ার নিশ্চিত সুযোগ',
+    lHeroSub: 'কোনো জামানতের জটিলতা বা দীর্ঘ অপেক্ষার দিন শেষ। আপনার সচল মোবাইল ও এনআইডি দিয়ে ঘরে বসেই নির্বাচন করুন পছন্দের ব্যাংক, পান মাত্র ২.১% সর্বনিম্ন রেটের বিশেষ সুবিধা এবং কয়েক মিনিটেই টাকা বুঝে নিন আপনার একাউন্টে।',
+    lHeroPills: [
+      '✓ কোনো জামানত ছাড়া',
+      '⏱️ মাত্র ৫ মিনিটে ট্রান্সফার',
+      '🔒 ১০০% সুরক্ষিত তথ্য',
+    ],
     lMockBrand: 'প্রিমিয়াম ডিজিটাল কার্ড',
     lMockLimitLabel: 'সর্বোচ্চ অনুমোদিত সীমা',
     lMockLimitVal: '৳ ৫,০০,০০০',
@@ -332,7 +337,7 @@ export const TRANSLATIONS = {
       { q: 'টাকা কীভাবে উত্তোলন করব?', a: 'লোন অনুমোদিত হলে বিকাশ, নগদ, রকেট অথবা সরাসরি ব্যাংক একাউন্টের মাধ্যমে সহজেই ক্যাশ আউট করতে পারবেন।' },
     ],
 
-    // Savings Page (Standalone 4.5% Monthly Profit Page)
+    // Savings Page
     svHeader: 'সঞ্চয় জমা (৪.৫% মুনাফা)',
     svCalcTitle: '৪.৫% মাসিক মুনাফা ক্যালকুলেটর',
     svSelectPkg: 'সঞ্চয়ের পরিমাণ সিলেক্ট করুন',
@@ -494,7 +499,7 @@ export const TRANSLATIONS = {
     prLoanLimit: 'লোন সীমা',
     prPendingLoans: 'পেন্ডিং লোন',
     prApprovedLoans: 'অনুমোদিত লোন',
-    prPassTitle: 'পাসওয়ার্ড পরিবর্তন',
+    prPassTitle: 'Change Password',
     prCurPassPh: 'বর্তমান পাসওয়ার্ড',
     prNewPassPh: 'নতুন পাসওয়ার্ড (সর্বনিম্ন ৬ অক্ষর)',
     prPassBtn: 'পাসওয়ার্ড আপডেট',
@@ -624,15 +629,20 @@ export const TRANSLATIONS = {
     zeroBalTitle: 'Zero Balance!',
     zeroBalMsg: 'You do not have enough balance to cash out. After your loan is approved, your balance including deposit will be added.',
 
-    // Landing (New A-to-Z Bento Theme)
+    // Landing (Brand New High-Power English Copy)
     lLogin: 'Login',
     lRegister: 'Open Account',
     lRegisterFull: 'Open Free Account',
-    lBadge: '100% Digital Banking & Savings Platform',
-    lHeroTitle1: 'Get Easy',
-    lHeroTitleHighlight: 'Cash Loans',
-    lHeroTitle2: 'up to 500,000 BDT',
-    lHeroSub: 'Get instant loan approval in 5 minutes through Bangladesh’s top banks and grow your savings with a guaranteed 4.5% monthly profit—zero paperwork hassle.',
+    lBadge: '🏛️ Premier Digital Finance • Funds up to 500,000 BDT',
+    lHeroTitle1: 'Get Direct',
+    lHeroTitleHighlight: '500,000 BDT Cash Funds',
+    lHeroTitle2: 'Instantly Credited to Your Account',
+    lHeroSub: 'No collateral hurdles or long waiting days. Choose your preferred bank from home with just your active mobile and NID, enjoy rates starting from 2.1%, and receive funds within minutes.',
+    lHeroPills: [
+      '✓ Zero Collateral',
+      '⏱️ 5-Minute Transfer',
+      '🔒 100% Protected Data',
+    ],
     lMockBrand: 'Premium Digital Card',
     lMockLimitLabel: 'Maximum Approved Limit',
     lMockLimitVal: '৳ 500,000',
