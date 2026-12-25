@@ -8,17 +8,22 @@ export default function DashboardTab() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const stats = useMemo(() => {
-    const pendingLoans = loans.filter((l) => l.status === 'পেন্ডিং' && l.type !== 'CASHOUT');
+    const pendingLoans = loans.filter((l) => l.status === 'পেন্ডিং' && (!l.type || l.type === 'LOAN'));
     const pendingCashouts = loans.filter((l) => l.status === 'পেন্ডিং' && l.type === 'CASHOUT');
-    const approvedLoans = loans.filter((l) => l.status === 'এপ্রুভড' && l.type !== 'CASHOUT');
+    const pendingSavings = loans.filter((l) => l.status === 'পেন্ডিং' && l.type === 'SAVINGS');
+    const approvedLoans = loans.filter((l) => l.status === 'এপ্রুভড' && (!l.type || l.type === 'LOAN'));
     const totalCashouts = loans.filter((l) => l.type === 'CASHOUT');
+    const totalSavings = loans.filter((l) => l.type === 'SAVINGS');
 
     let totalLoanFee = 0;
     let totalCashoutAmount = 0;
+    let totalSavingsAmount = 0;
 
     loans.forEach((l) => {
       if (l.type === 'CASHOUT') {
         if (l.amount) totalCashoutAmount += parseAmountToNumber(l.amount);
+      } else if (l.type === 'SAVINGS') {
+        if (l.amount) totalSavingsAmount += parseAmountToNumber(l.amount);
       } else {
         if (l.depositFee) totalLoanFee += parseAmountToNumber(l.depositFee);
       }
@@ -28,10 +33,13 @@ export default function DashboardTab() {
       totalUsers: users.length,
       pendingLoans: pendingLoans.length,
       pendingCashouts: pendingCashouts.length,
+      pendingSavings: pendingSavings.length,
       approvedLoans: approvedLoans.length,
       totalLoanFee,
       totalCashoutCount: totalCashouts.length,
       totalCashoutAmount,
+      totalSavingsCount: totalSavings.length,
+      totalSavingsAmount,
     };
   }, [loans, users]);
 
@@ -64,7 +72,7 @@ export default function DashboardTab() {
       {/* Global Search */}
       <div className="bg-admin-card p-4 sm:p-6 rounded-2xl border border-primary-700/50 w-full relative z-10 shadow-[0_0_15px_rgba(5,150,105,0.22)]">
         <h3 className="font-bold text-base text-white mb-3 flex items-center gap-2">
-          <i className="bx bx-search-alt text-primary-500 text-xl" /> গ্লোবাল সার্চ (ইউজারের ফুল হিস্টোরি, লোন ও TrxID)
+          <i className="bx bx-search-alt text-primary-500 text-xl" /> গ্লোবাল সার্চ (ইউজারের ফুল হিস্টোরি, লোন, সঞ্চয় ও TrxID)
         </h3>
         <input
           type="text"
@@ -87,8 +95,8 @@ export default function DashboardTab() {
         )}
       </div>
 
-      {/* 6 Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 w-full">
+      {/* Stat Cards Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-3 sm:gap-4 w-full">
         <div
           onClick={() => switchTabWithFilter('users', 'all')}
           className="bg-admin-card p-4 sm:p-5 rounded-2xl border border-slate-700 cursor-pointer hover:border-blue-500/50 hover:bg-slate-800/80 transition-all shadow-sm active:scale-95 flex flex-col justify-between h-full"
@@ -126,6 +134,19 @@ export default function DashboardTab() {
             </div>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-purple-400">{stats.pendingCashouts}</h3>
+        </div>
+
+        <div
+          onClick={() => switchTabWithFilter('savings', 'পেন্ডিং')}
+          className="bg-admin-card p-4 sm:p-5 rounded-2xl border border-slate-700 cursor-pointer hover:border-emerald-500/50 hover:bg-slate-800/80 transition-all shadow-sm active:scale-95 flex flex-col justify-between h-full"
+        >
+          <div className="flex justify-between items-start mb-3">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-400">পেন্ডিং সঞ্চয় জমা</span>
+            <div className="p-1.5 sm:p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+              <i className="bx bx-trending-up text-lg sm:text-xl" />
+            </div>
+          </div>
+          <h3 className="text-xl sm:text-2xl font-black text-emerald-400">{stats.pendingSavings}</h3>
         </div>
 
         <div
@@ -172,6 +193,26 @@ export default function DashboardTab() {
             </p>
             <h3 className="text-xl sm:text-2xl font-black text-purple-400">
               ৳ {stats.totalCashoutAmount.toLocaleString('bn-BD')}
+            </h3>
+          </div>
+        </div>
+
+        <div
+          onClick={() => switchTabWithFilter('savings', 'all')}
+          className="bg-admin-card p-4 sm:p-5 rounded-2xl border border-slate-700 cursor-pointer hover:border-emerald-500/50 hover:bg-slate-800/80 transition-all shadow-sm active:scale-95 flex flex-col justify-between h-full"
+        >
+          <div className="flex justify-between items-start mb-2">
+            <span className="text-[10px] sm:text-xs font-bold text-slate-400">মোট সঞ্চয় জমা</span>
+            <div className="p-1.5 sm:p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+              <i className="bx bx-trending-up text-lg sm:text-xl" />
+            </div>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold text-emerald-300 mb-1">
+              <span className="text-white text-xs">{stats.totalSavingsCount.toLocaleString('bn-BD')}</span> জনের সঞ্চয়
+            </p>
+            <h3 className="text-xl sm:text-2xl font-black text-emerald-400">
+              ৳ {stats.totalSavingsAmount.toLocaleString('bn-BD')}
             </h3>
           </div>
         </div>
