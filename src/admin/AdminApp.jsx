@@ -7,6 +7,7 @@ import AdminModals from './components/AdminModals';
 const DashboardTab = lazy(() => import('./tabs/DashboardTab'));
 const LoanApplyTab = lazy(() => import('./tabs/LoanApplyTab'));
 const CashoutsTab = lazy(() => import('./tabs/CashoutsTab'));
+const SavingsTab = lazy(() => import('./tabs/SavingsTab'));
 const UsersTab = lazy(() => import('./tabs/UsersTab'));
 const FeesTab = lazy(() => import('./tabs/FeesTab'));
 const BrandTab = lazy(() => import('./tabs/BrandTab'));
@@ -58,6 +59,8 @@ export default function AdminApp() {
         return <LoanApplyTab />;
       case 'cashouts':
         return <CashoutsTab />;
+      case 'savings':
+        return <SavingsTab />;
       case 'users':
         return <UsersTab />;
       case 'fees':
