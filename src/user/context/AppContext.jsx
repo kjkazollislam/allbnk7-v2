@@ -15,6 +15,7 @@ import {
   DEFAULT_BRAND_NAME,
   DEFAULT_USER_AVATAR,
   calculateUserBalance,
+  parseAmountToNumber,
   BANKS_CONFIG,
   makeBankBannerSvg,
 } from '../../shared/helpers';
@@ -90,6 +91,9 @@ export function AppProvider({ children }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
+  // Real-time Loan Approval Celebration Popup State
+  const [approvedCongrats, setApprovedCongrats] = useState(null);
+
   // 1. Detect if currently running inside Standalone PWA App
   const checkIsStandalone = () => {
     if (typeof window === 'undefined') return false;
@@ -127,7 +131,7 @@ export function AppProvider({ children }) {
   const [deferredPrompt, setDeferredPrompt] = useState(() => window.__deferredInstallPrompt || null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
 
-  // 3. Global App Download / Installing Animation State ('idle' | 'downloading' | 'success')
+  // 3. Global App Download / Installing Animation State
   const [installStatus, setInstallStatus] = useState('idle');
   const [installProgress, setInstallProgress] = useState(0);
   const progressTimerRef = useRef(null);
@@ -184,6 +188,7 @@ export function AppProvider({ children }) {
     if (!loggedPhone) {
       setCurrentUser(null);
       setUserLoans([]);
+      setApprovedCongrats(null);
       setAppReady(true);
       return;
     }
@@ -229,6 +234,61 @@ export function AppProvider({ children }) {
     };
   }, [loggedPhone]);
 
+  // Real-time Check for Newly Approved Loan -> Show Congratulations Center Celebration Popup
+  useEffect(() => {
+    if (!loggedPhone || !currentUser || userLoans.length === 0) return;
+    if (['landing-page', 'login-page', 'register-page'].includes(activePage)) return;
+
+    let seenIds = [];
+    try {
+      seenIds = JSON.parse(localStorage.getItem(`approved_congrats_shown_${loggedPhone}`) || '[]');
+      if (!Array.isArray(seenIds)) seenIds = [];
+    } catch {
+      seenIds = [];
+    }
+
+    const newlyApproved = userLoans.find(
+      (l) => (!l.type || l.type === 'LOAN') && l.status === 'এপ্রুভড' && !seenIds.includes(String(l.id))
+    );
+
+    if (newlyApproved) {
+      const loanAmt = parseAmountToNumber(newlyApproved.amount);
+      const depositAmt = newlyApproved.depositFee
+        ? parseAmountToNumber(newlyApproved.depositFee)
+        : parseAmountToNumber(settings.app_loan_fee || '500');
+      setApprovedCongrats({
+        id: String(newlyApproved.id),
+        loanAmt,
+        depositAmt,
+        totalCredited: loanAmt + depositAmt,
+        trx: newlyApproved.trx || '',
+      });
+    }
+  }, [loggedPhone, currentUser, userLoans, activePage, settings.app_loan_fee]);
+
+  const markCongratsSeen = useCallback(
+    (loanId) => {
+      if (!loggedPhone || !loanId) return;
+      try {
+        const key = `approved_congrats_shown_${loggedPhone}`;
+        const prev = JSON.parse(localStorage.getItem(key) || '[]');
+        const arr = Array.isArray(prev) ? prev : [];
+        if (!arr.includes(String(loanId))) {
+          arr.push(String(loanId));
+          localStorage.setItem(key, JSON.stringify(arr));
+        }
+      } catch {}
+    },
+    [loggedPhone]
+  );
+
+  const closeApprovedCongrats = useCallback(() => {
+    if (approvedCongrats?.id) {
+      markCongratsSeen(approvedCongrats.id);
+    }
+    setApprovedCongrats(null);
+  }, [approvedCongrats, markCongratsSeen]);
+
   // Mark installed helper
   const markUserInstalled = useCallback(() => {
     setHasInstalledOnce(true);
@@ -268,7 +328,6 @@ export function AppProvider({ children }) {
       });
     }, 380);
 
-    // Safe fallback if browser finishes silently without firing appinstalled
     fallbackTimerRef.current = setTimeout(() => {
       finishInstallSuccess();
     }, 9500);
@@ -425,10 +484,19 @@ export function AppProvider({ children }) {
     [markAllNotificationsAsRead]
   );
 
+  const goToWithdrawFromCongrats = useCallback(() => {
+    if (approvedCongrats?.id) {
+      markCongratsSeen(approvedCongrats.id);
+    }
+    setApprovedCongrats(null);
+    navigate('cashout-page');
+  }, [approvedCongrats, markCongratsSeen, navigate]);
+
   // Automatic Install Popup on browser session if NOT already installed once
   useEffect(() => {
     if (isStandalone) return;
     if (hasInstalledOnce) return;
+    if (approvedCongrats) return; // Don't overlap if congrats popup is open
     if (!loggedPhone || activePage !== 'home-page' || !currentUser) return;
 
     const sessionKey = 'session_install_shown_' + loggedPhone;
@@ -440,7 +508,7 @@ export function AppProvider({ children }) {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isStandalone, hasInstalledOnce, loggedPhone, activePage, currentUser]);
+  }, [isStandalone, hasInstalledOnce, approvedCongrats, loggedPhone, activePage, currentUser]);
 
   const triggerInstallApp = useCallback(async () => {
     const promptEvt = deferredPrompt || window.__deferredInstallPrompt;
@@ -515,6 +583,7 @@ export function AppProvider({ children }) {
     setLoggedPhone('');
     setCurrentUser(null);
     setUserLoans([]);
+    setApprovedCongrats(null);
     setInstallPopupOpen(false);
     navigate('login-page');
   }, [navigate]);
@@ -622,6 +691,9 @@ export function AppProvider({ children }) {
     setSearchOpen,
     qrOpen,
     setQrOpen,
+    approvedCongrats,
+    closeApprovedCongrats,
+    goToWithdrawFromCongrats,
     isStandalone,
     hasInstalledOnce,
     installPopupOpen,
