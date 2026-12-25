@@ -6,6 +6,19 @@ import { REAL_PHOTO_REVIEWERS } from '../../shared/reviewsData';
 const TOAST_AMOUNT_NUMS = [5000, 10000, 20000, 30000, 50000, 100000, 150000];
 const TOAST_METHODS = ['bKash', 'Nagad', 'Rocket'];
 
+const CONFETTI_PIECES = [
+  { left: '8%', delay: '0s', color: '#10b981', size: '8px' },
+  { left: '16%', delay: '0.4s', color: '#f59e0b', size: '10px' },
+  { left: '25%', delay: '0.15s', color: '#38bdf8', size: '7px' },
+  { left: '34%', delay: '0.7s', color: '#fbbf24', size: '9px' },
+  { left: '44%', delay: '0.25s', color: '#34d399', size: '8px' },
+  { left: '54%', delay: '0.55s', color: '#f472b6', size: '9px' },
+  { left: '64%', delay: '0.1s', color: '#fde047', size: '8px' },
+  { left: '74%', delay: '0.6s', color: '#10b981', size: '10px' },
+  { left: '83%', delay: '0.3s', color: '#fb923c', size: '7px' },
+  { left: '92%', delay: '0.8s', color: '#6ee7b7', size: '9px' },
+];
+
 export default function GlobalOverlays() {
   const {
     settings,
@@ -14,6 +27,7 @@ export default function GlobalOverlays() {
     activePage,
     navigate,
     userLoans,
+    userBalance,
     spinnerVisible,
     popup,
     closePopup,
@@ -24,6 +38,9 @@ export default function GlobalOverlays() {
     setSearchOpen,
     qrOpen,
     setQrOpen,
+    approvedCongrats,
+    closeApprovedCongrats,
+    goToWithdrawFromCongrats,
     installPopupOpen,
     showInstallGuide,
     installStatus,
@@ -277,6 +294,89 @@ export default function GlobalOverlays() {
         </div>
       )}
 
+      {/* REAL-TIME LOAN APPROVAL CONGRATULATIONS CELEBRATION POPUP */}
+      {approvedCongrats && (
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-[10002] backdrop-blur-md p-4">
+          <div className="congrats-pop-card bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center relative border-4 border-emerald-500 overflow-hidden">
+            {/* Falling Confetti Animation */}
+            {CONFETTI_PIECES.map((c, idx) => (
+              <span
+                key={idx}
+                className="confetti-piece"
+                style={{
+                  left: c.left,
+                  animationDelay: c.delay,
+                  backgroundColor: c.color,
+                  width: c.size,
+                  height: c.size,
+                }}
+              />
+            ))}
+
+            <button
+              type="button"
+              onClick={closeApprovedCongrats}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-gray-100 hover:bg-red-50 text-gray-500 hover:text-red-600 flex items-center justify-center z-20 transition-colors"
+              title={t.congratsCloseBtn}
+            >
+              <i className="bx bx-x text-2xl" />
+            </button>
+
+            <div className="relative z-10">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-500 to-primary-700 text-white flex items-center justify-center mx-auto mb-3 border-4 border-amber-300 congrats-badge-glow">
+                <i className="bx bxs-trophy text-4xl text-amber-200 animate-bounce" />
+              </div>
+
+              <span className="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-3 py-1 rounded-full border border-emerald-300 mb-2">
+                {t.congratsBadge}
+              </span>
+
+              <h3 className="text-xl font-black text-gray-900 mb-1.5 leading-snug">
+                {t.congratsTitle}
+              </h3>
+              <p className="text-xs text-gray-600 mb-4 leading-relaxed">{t.congratsSub}</p>
+
+              <div className="bg-primary-50/90 border border-primary-200 rounded-2xl p-3.5 mb-5 text-left space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-gray-600 font-semibold">{t.congratsLoanAmt}</span>
+                  <span className="font-extrabold text-gray-900">৳ {formatNum(approvedCongrats.loanAmt)}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-gray-600 font-semibold">{t.congratsDepositBack}</span>
+                  <span className="font-extrabold text-emerald-700">+ ৳ {formatNum(approvedCongrats.depositAmt)}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm pt-1.5 border-t border-primary-200">
+                  <span className="font-extrabold text-primary-900">{t.congratsAvailBal}</span>
+                  <span className="font-black text-primary-700 text-base">৳ {formatNum(userBalance)}</span>
+                </div>
+                {approvedCongrats.trx && (
+                  <p className="text-[10px] text-gray-500 font-mono text-center pt-1">
+                    TrxID: {approvedCongrats.trx}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={goToWithdrawFromCongrats}
+                  className="w-full py-3.5 bg-gradient-to-r from-primary-800 via-primary-600 to-emerald-500 text-white rounded-xl font-extrabold text-sm shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"
+                >
+                  <i className="bx bx-money-withdraw text-xl" /> {t.congratsWithdrawBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={closeApprovedCongrats}
+                  className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-bold text-xs transition-colors"
+                >
+                  {t.congratsCloseBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Global PWA Download / Installing Progress & Success Overlay */}
       {installStatus !== 'idle' && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-[10000] backdrop-blur-sm p-4 animate-fadeIn">
@@ -338,7 +438,7 @@ export default function GlobalOverlays() {
       )}
 
       {/* PWA Install App Popup */}
-      {installPopupOpen && installStatus === 'idle' && (
+      {installPopupOpen && installStatus === 'idle' && !approvedCongrats && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9998] backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-white rounded-3xl shadow-2xl max-w-xs w-full p-6 text-center relative border-4 border-primary-600">
             <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-lg border-2 border-primary-500 overflow-hidden p-1">
@@ -478,13 +578,18 @@ export default function GlobalOverlays() {
                   key={tx.id}
                   onClick={() => {
                     setSearchOpen(false);
-                    navigate('my-loans-page');
+                    navigate(tx.type === 'SAVINGS' ? 'savings-page' : 'my-loans-page');
                   }}
                   className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer hover:border-primary-400"
                 >
                   <div className="text-left">
                     <p className="text-xs font-bold text-gray-800">
-                      {tx.type === 'CASHOUT' ? t.inCashoutTx : t.inLoanTx} — ৳ {formatNum(tx.amount)}
+                      {tx.type === 'CASHOUT'
+                        ? t.inCashoutTx
+                        : tx.type === 'SAVINGS'
+                        ? t.inSavingsTx
+                        : t.inLoanTx}{' '}
+                      — ৳ {formatNum(tx.amount)}
                     </p>
                     <p className="text-[10px] text-gray-500 font-mono">TrxID: {tx.trx}</p>
                   </div>
