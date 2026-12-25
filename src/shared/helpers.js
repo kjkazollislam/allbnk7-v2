@@ -40,6 +40,9 @@ export function calculateUserBalance(loansList = [], userObj = null, fallbackLoa
 
     if (l.type === 'CASHOUT') {
       totalCashout += parseAmountToNumber(l.amount);
+    } else if (l.type === 'SAVINGS') {
+      // Exact approved savings deposit amount (no extra fallback loan fee)
+      totalApproved += parseAmountToNumber(l.amount);
     } else {
       const mainAmt = parseAmountToNumber(l.amount);
       const depAmt = l.depositFee
