@@ -123,7 +123,7 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* 2. Split Hero Section (Deep Royal Emerald & Gold Card Showcase) */}
+      {/* 2. Split Hero Section (New High-Power Headline, Subtext & Trust Capsules) */}
       <section className="w-full px-3 sm:px-6 py-6 md:py-10">
         <div className="max-w-6xl mx-auto rounded-[2rem] bg-gradient-to-br from-[#022c22] via-[#064e3b] to-[#047857] text-white p-6 sm:p-10 md:p-12 shadow-2xl border border-emerald-400/25 relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
@@ -132,23 +132,40 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             {/* Left Copy */}
             <div className="lg:col-span-7 text-left space-y-5">
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-emerald-300/35 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-emerald-100 backdrop-blur">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              {/* Refreshed Soft Golden Breathing Badge */}
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400/20 via-emerald-400/15 to-transparent border border-amber-300/40 px-4 py-2 rounded-full text-xs font-bold text-amber-200 backdrop-blur shadow-[0_0_15px_rgba(251,191,36,0.15)]">
+                <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fde047] animate-pulse shrink-0" />
                 <span>{t.lBadge}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+              {/* High-Power Hero Headline */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
                 {t.lHeroTitle1}{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 drop-shadow-sm">
                   {t.lHeroTitleHighlight}
                 </span>{' '}
                 {t.lHeroTitle2}
               </h1>
 
+              {/* Action-Driving Subtext */}
               <p className="text-xs sm:text-sm md:text-base text-emerald-100/90 leading-relaxed max-w-xl">
                 {t.lHeroSub}
               </p>
 
+              {/* 3 Trust Capsules / Micro-Pills */}
+              <div className="flex flex-wrap items-center gap-2 pt-1 pb-1">
+                {t.lHeroPills &&
+                  t.lHeroPills.map((pill, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-[11px] sm:text-xs font-extrabold text-emerald-100 backdrop-blur shadow-sm transition-colors"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+              </div>
+
+              {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <button
                   type="button"
