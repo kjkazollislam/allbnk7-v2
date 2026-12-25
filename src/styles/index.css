@@ -67,6 +67,58 @@ body.dark-mode .custom-scroll::-webkit-scrollbar-thumb {
   animation: fadeIn 0.25s ease-in-out;
 }
 
+/* Loan Approval Celebration Pop & Confetti Animations */
+@keyframes congratsPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(20px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.congrats-pop-card {
+  animation: congratsPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(420px) rotate(540deg) scale(0.8);
+    opacity: 0;
+  }
+}
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  border-radius: 3px;
+  animation: confettiFall 2.8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes badgePulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5), 0 8px 25px rgba(5, 150, 105, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(16, 185, 129, 0), 0 12px 30px rgba(245, 158, 11, 0.45);
+  }
+}
+.congrats-badge-glow {
+  animation: badgePulseGlow 2s infinite;
+}
+
 /* Marquee Animation CSS */
 .marquee-container {
   display: flex;
@@ -91,7 +143,7 @@ body.dark-mode .custom-scroll::-webkit-scrollbar-thumb {
   100% { transform: translateX(0); }
 }
 
-/* Right to Left News Ticker (Immediately visible on load) */
+/* Right to Left News Ticker */
 .ticker-wrapper {
   overflow: hidden;
   white-space: nowrap;
@@ -113,7 +165,7 @@ body.dark-mode .custom-scroll::-webkit-scrollbar-thumb {
   100% { transform: translateX(-100%); }
 }
 
-/* Floating 3D Bank Card — Edge-to-Edge Full-Box Logo (Zero Side Gaps) */
+/* Floating 3D Bank Card */
 .bank-floating-card {
   box-shadow: 0 10px 24px -4px rgba(5, 150, 105, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
   border: 2px solid rgba(5, 150, 105, 0.35);
@@ -197,7 +249,7 @@ body.dark-mode .custom-scroll::-webkit-scrollbar-thumb {
   scrollbar-width: none;
 }
 
-/* iOS Heavy-Blur Frosted White Glass (High Clarity on All Devices) */
+/* iOS Heavy-Blur Frosted White Glass */
 .ios-glass-header {
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(24px) saturate(180%);
@@ -402,6 +454,7 @@ body.dark-mode .corp-menu-box {
   background-image: linear-gradient(145deg, #1e2438, #141827) !important;
 }
 body.dark-mode .corp-icon-apply { color: #34d399 !important; }
+body.dark-mode .corp-icon-savings { color: #fbbf24 !important; }
 body.dark-mode .corp-icon-cashout { color: #fbbf24 !important; }
 body.dark-mode .corp-icon-deposit { color: #60a5fa !important; }
 body.dark-mode .corp-icon-inbox { color: #818cf8 !important; }
