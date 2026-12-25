@@ -11,9 +11,9 @@ const MENU_ITEMS = [
     boxClass: 'from-emerald-50 to-emerald-100/90 border-emerald-600/85 text-emerald-700 corp-icon-apply',
   },
   {
-    id: 'cashout',
-    action: 'cashout',
-    boxClass: 'from-amber-50 to-orange-100/85 border-amber-600/85 text-amber-700 corp-icon-cashout',
+    id: 'savings',
+    page: 'savings-page',
+    boxClass: 'from-amber-50 to-emerald-100/85 border-amber-600/85 text-amber-700 corp-icon-savings',
   },
   {
     id: 'deposit',
@@ -66,7 +66,6 @@ export default function HomePage() {
     setSearchOpen,
     setCustomerCareOpen,
     unreadInboxCount,
-    showPopup,
     isStandalone,
     triggerInstallApp,
     installStatus,
@@ -108,17 +107,8 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleCashoutClick = () => {
-    if (userBalance <= 0) {
-      showPopup(t.zeroBalTitle, t.zeroBalMsg, 'error');
-    } else {
-      navigate('cashout-page');
-    }
-  };
-
   const handleMenuClick = (item) => {
-    if (item.action === 'cashout') handleCashoutClick();
-    else if (item.action === 'support') setCustomerCareOpen(true);
+    if (item.action === 'support') setCustomerCareOpen(true);
     else navigate(item.page);
   };
 
@@ -324,7 +314,7 @@ export default function HomePage() {
                 ))}
               </div>
 
-              {/* 8 Corporate Banking Menu Icons */}
+              {/* 8 Corporate Banking Menu Icons (Slot #2 is now Savings Deposit!) */}
               <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-7 px-1">
                 {MENU_ITEMS.map((item) => (
                   <button
@@ -598,9 +588,9 @@ export default function HomePage() {
                 </div>
                 <ul className="space-y-2 text-xs text-gray-600">
                   <li><button type="button" onClick={() => navigate('apply-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP1}</button></li>
+                  <li><button type="button" onClick={() => navigate('savings-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP3}</button></li>
                   <li><button type="button" onClick={() => navigate('apply-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP2}</button></li>
-                  <li><button type="button" onClick={() => navigate('apply-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP3}</button></li>
-                  <li><button type="button" onClick={() => navigate('apply-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP4}</button></li>
+                  <li><button type="button" onClick={() => navigate('cashout-page')} className="hover:text-primary-600 flex items-center gap-2"><i className="bx bx-redo text-primary-500 text-base" /> {t.fP4}</button></li>
                 </ul>
               </div>
 
