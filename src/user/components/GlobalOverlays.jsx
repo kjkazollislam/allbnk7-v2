@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { METHOD_LABELS } from '../../shared/translations';
+import { REAL_PHOTO_REVIEWERS } from '../../shared/reviewsData';
 
 const TOAST_AMOUNT_NUMS = [5000, 10000, 20000, 30000, 50000, 100000, 150000];
 const TOAST_METHODS = ['bKash', 'Nagad', 'Rocket'];
@@ -25,6 +26,9 @@ export default function GlobalOverlays() {
     setQrOpen,
     installPopupOpen,
     showInstallGuide,
+    installStatus,
+    installProgress,
+    closeInstallStatus,
     triggerInstallApp,
     skipInstallPopup,
     confirmManualInstalled,
@@ -46,7 +50,8 @@ export default function GlobalOverlays() {
     () => sessionStorage.getItem('live_toast_dismissed') === 'true'
   );
   const [toastVisible, setToastVisible] = useState(false);
-  const [toastIdx, setToastIdx] = useState({ nameIdx: 0, amountIdx: 4, methodIdx: 0, timeIdx: 2 });
+  const [toastImgErr, setToastImgErr] = useState(false);
+  const [toastIdx, setToastIdx] = useState({ reviewerIdx: 0, amountIdx: 4, methodIdx: 0, timeIdx: 2 });
 
   useEffect(() => {
     if (toastDismissed || !loggedPhone || activePage !== 'home-page') {
@@ -60,8 +65,9 @@ export default function GlobalOverlays() {
     const scheduleNext = () => {
       const delay = Math.floor(Math.random() * (15000 - 4500 + 1)) + 4500;
       showTimer = setTimeout(() => {
+        setToastImgErr(false);
         setToastIdx({
-          nameIdx: Math.floor(Math.random() * 12),
+          reviewerIdx: Math.floor(Math.random() * REAL_PHOTO_REVIEWERS.length),
           amountIdx: Math.floor(Math.random() * TOAST_AMOUNT_NUMS.length),
           methodIdx: Math.floor(Math.random() * TOAST_METHODS.length),
           timeIdx: Math.floor(Math.random() * 4),
@@ -70,7 +76,7 @@ export default function GlobalOverlays() {
         hideTimer = setTimeout(() => {
           setToastVisible(false);
           scheduleNext();
-        }, 3500);
+        }, 3800);
       }, delay);
     };
 
@@ -156,7 +162,11 @@ export default function GlobalOverlays() {
 
   const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
 
-  const toastName = t.toastNames[toastIdx.nameIdx % t.toastNames.length];
+  const activeReviewer =
+    REAL_PHOTO_REVIEWERS[toastIdx.reviewerIdx % REAL_PHOTO_REVIEWERS.length] ||
+    REAL_PHOTO_REVIEWERS[0];
+  const toastName = activeReviewer ? activeReviewer[lang === 'en' ? 'en' : 'bn'].name : '';
+  const toastPhoto = activeReviewer ? activeReviewer.photo : '';
   const toastAmt = `৳ ${formatNum(TOAST_AMOUNT_NUMS[toastIdx.amountIdx % TOAST_AMOUNT_NUMS.length])}`;
   const toastMethodKey = TOAST_METHODS[toastIdx.methodIdx % TOAST_METHODS.length];
   const toastMethodLabel = (METHOD_LABELS[lang] || METHOD_LABELS.bn)[toastMethodKey];
@@ -205,10 +215,10 @@ export default function GlobalOverlays() {
         </>
       )}
 
-      {/* Live Cashout Toast */}
+      {/* Live Cashout Toast with Real Reviewer Photo & Name */}
       {!toastDismissed && loggedPhone && activePage === 'home-page' && (
         <div
-          className={`fixed bottom-28 left-3 z-[9996] w-[268px] max-w-[calc(100vw-24px)] transition-all duration-500 ease-out ${
+          className={`fixed bottom-28 left-3 z-[9996] w-[272px] max-w-[calc(100vw-24px)] transition-all duration-500 ease-out ${
             toastVisible
               ? 'opacity-100 translate-y-0 scale-100'
               : 'opacity-0 translate-y-4 scale-95 pointer-events-none'
@@ -226,16 +236,25 @@ export default function GlobalOverlays() {
               <i className="bx bx-x text-sm font-bold" />
             </button>
 
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-primary-700 text-white flex items-center justify-center shrink-0 shadow-md ring-2 ring-emerald-400/30">
-              <i className="bx bx-check-shield text-2xl" />
+            <div className="relative w-11 h-11 rounded-full shrink-0">
+              {toastPhoto && !toastImgErr ? (
+                <img
+                  src={toastPhoto}
+                  alt={toastName}
+                  onError={() => setToastImgErr(true)}
+                  className="w-11 h-11 rounded-full object-cover object-top border-2 border-primary-500 shadow-md bg-primary-50"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-500 to-primary-700 text-white flex items-center justify-center border-2 border-white shadow-md">
+                  <i className="bx bxs-user text-xl" />
+                </div>
+              )}
+              <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse" />
             </div>
 
             <div className="text-left min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <p className="font-extrabold text-gray-900 text-xs truncate">{toastName}</p>
-              </div>
-              <p className="text-[11px] font-bold text-primary-700 leading-snug">
+              <p className="font-extrabold text-gray-900 text-xs truncate">{toastName}</p>
+              <p className="text-[11px] font-bold text-primary-700 leading-snug mt-0.5">
                 {toastAmt}{' '}
                 <span className="text-gray-500 font-semibold">{t.toastWithdrawOk}</span>
               </p>
@@ -258,8 +277,68 @@ export default function GlobalOverlays() {
         </div>
       )}
 
-      {/* PWA Install App Popup (Replaces Help Video Popup on Login / New Registration) */}
-      {installPopupOpen && (
+      {/* Global PWA Download / Installing Progress & Success Overlay */}
+      {installStatus !== 'idle' && (
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-[10000] backdrop-blur-sm p-4 animate-fadeIn">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-xs w-full p-6 text-center relative border-4 border-primary-600">
+            {installStatus === 'downloading' ? (
+              <>
+                <div className="relative w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border-4 border-primary-100 border-t-primary-600 animate-spin" />
+                  <div className="w-16 h-16 rounded-full bg-white shadow-md p-1 overflow-hidden border border-primary-200">
+                    <img
+                      src="./icon-192.png"
+                      alt={brandName}
+                      className="w-full h-full object-contain rounded-full"
+                    />
+                  </div>
+                </div>
+                <h3 className="text-lg font-extrabold text-gray-900 mb-1.5">
+                  {t.pwaDownloadingTitle}
+                </h3>
+                <p className="text-xs text-gray-600 mb-4 leading-relaxed">{t.pwaDownloadingSub}</p>
+
+                <div className="w-full bg-gray-200 rounded-full h-3.5 overflow-hidden border border-gray-300/60 mb-2">
+                  <div
+                    className="h-full bg-gradient-to-r from-primary-700 via-emerald-500 to-primary-400 rounded-full transition-all duration-300 ease-out"
+                    style={{ width: `${installProgress}%` }}
+                  />
+                </div>
+                <p className="text-xs font-black text-primary-700 tracking-wide">
+                  {formatNum(installProgress)}%
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="relative w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                  <div className="w-20 h-20 rounded-full bg-emerald-50 border-4 border-emerald-500 flex items-center justify-center shadow-lg animate-bounce">
+                    <i className="bx bx-check text-5xl text-emerald-600" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-extrabold text-emerald-800 mb-1.5">
+                  {t.pwaInstalledTitle}
+                </h3>
+                <p className="text-xs text-gray-600 mb-4 leading-relaxed">{t.pwaInstalledSub}</p>
+
+                <div className="w-full bg-emerald-100 rounded-full h-3 overflow-hidden mb-5">
+                  <div className="h-full w-full bg-gradient-to-r from-primary-700 to-emerald-500 rounded-full" />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeInstallStatus}
+                  className="w-full py-3.5 bg-gradient-to-r from-primary-800 to-primary-600 text-white rounded-xl font-extrabold text-xs shadow-md active:scale-95 transition-transform flex items-center justify-center gap-2"
+                >
+                  <i className="bx bx-check-circle text-lg" /> {t.pwaInstalledBtn}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* PWA Install App Popup */}
+      {installPopupOpen && installStatus === 'idle' && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9998] backdrop-blur-sm p-4 animate-fadeIn">
           <div className="bg-white rounded-3xl shadow-2xl max-w-xs w-full p-6 text-center relative border-4 border-primary-600">
             <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-lg border-2 border-primary-500 overflow-hidden p-1">
