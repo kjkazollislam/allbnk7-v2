@@ -69,6 +69,7 @@ export default function HomePage() {
     showPopup,
     isStandalone,
     triggerInstallApp,
+    installStatus,
   } = useApp();
 
   const [isShowingBalance, setIsShowingBalance] = useState(false);
@@ -138,6 +139,7 @@ export default function HomePage() {
   });
 
   const bankItems = getBankItems;
+  const isDownloading = installStatus === 'downloading';
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -236,7 +238,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* TOP DEDICATED APP DOWNLOAD STRIP (Home Page Top - Hidden inside Standalone App) */}
+        {/* Top Official App Download Strip (Hidden inside Standalone App) */}
         {!isStandalone && (
           <div className="w-full bg-gradient-to-r from-emerald-900 via-primary-800 to-primary-700 text-white py-2.5 px-3 sm:px-4 shadow-sm mb-3">
             <div className="max-w-xl mx-auto flex items-center justify-between gap-3 text-left">
@@ -254,9 +256,11 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={triggerInstallApp}
-                className="shrink-0 bg-white text-primary-800 hover:bg-emerald-50 px-3.5 py-1.5 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition-all flex items-center gap-1"
+                disabled={isDownloading}
+                className="shrink-0 bg-white text-primary-800 hover:bg-emerald-50 px-3.5 py-1.5 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition-all flex items-center gap-1 disabled:opacity-75"
               >
-                <i className="bx bx-download text-sm" /> {t.downloadAppBtn}
+                <i className={`bx ${isDownloading ? 'bx-loader-alt bx-spin' : 'bx-download'} text-sm`} />
+                {isDownloading ? t.pwaDownloadingBtn : t.downloadAppBtn}
               </button>
             </div>
           </div>
@@ -277,35 +281,41 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {/* 12 Banks Grid — First 3 HOT with Special Interest Rates (2.1%, 2.15%, 2.1%) */}
               <div className="grid grid-cols-3 gap-2.5">
                 {bankItems.map((bank, idx) => (
                   <div
                     key={bank.key}
-                    onClick={() => selectBankAndNavigate(bank.name, 'apply-page')}
+                    onClick={() => selectBankAndNavigate(bank.name, 'apply-page', bank.hotRate)}
                     className="bank-floating-card rounded-2xl overflow-hidden cursor-pointer flex flex-col active:scale-95 transition-transform"
                   >
                     <div className="bank-logo-box relative">
                       {idx < 3 && (
-                        <span className="hot-fire-badge absolute top-1 right-1 z-10 px-1.5 py-0.5 rounded-full flex items-center gap-0.5 pointer-events-none">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="hot-flame-icon w-3 h-3 shrink-0"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M12.5 2C12.5 2 18 6.5 18 12.2C18 16.5 15.2 20 12 20C8.8 20 6 16.8 6 12.8C6 9.8 7.8 7.2 9.2 5.8C9.2 5.8 8.8 8.6 10.6 9.6C10.2 6.6 12.5 2 12.5 2Z"
-                              fill="#fef08a"
-                            />
-                            <path
-                              d="M12 11.5C12 11.5 14.5 13.6 14.5 16C14.5 17.8 13.4 19.2 12 19.2C10.6 19.2 9.5 17.8 9.5 16C9.5 14.2 11 12.8 12 11.5Z"
-                              fill="#ffffff"
-                            />
-                          </svg>
-                          <span className="text-[9px] font-black leading-none tracking-wide">
-                            {lang === 'en' ? 'HOT' : 'হট'}
+                        <div className="absolute top-1 left-1 right-1 z-10 flex items-center justify-between gap-1 pointer-events-none">
+                          <span className="bg-emerald-950/90 text-amber-300 border border-amber-300/70 px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none shadow-sm">
+                            {formatNum(bank.hotRate)}%
                           </span>
-                        </span>
+                          <span className="hot-fire-badge px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="hot-flame-icon w-2.5 h-2.5 shrink-0"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                d="M12.5 2C12.5 2 18 6.5 18 12.2C18 16.5 15.2 20 12 20C8.8 20 6 16.8 6 12.8C6 9.8 7.8 7.2 9.2 5.8C9.2 5.8 8.8 8.6 10.6 9.6C10.2 6.6 12.5 2 12.5 2Z"
+                                fill="#fef08a"
+                              />
+                              <path
+                                d="M12 11.5C12 11.5 14.5 13.6 14.5 16C14.5 17.8 13.4 19.2 12 19.2C10.6 19.2 9.5 17.8 9.5 16C9.5 14.2 11 12.8 12 11.5Z"
+                                fill="#ffffff"
+                              />
+                            </svg>
+                            <span className="text-[8.5px] font-black leading-none tracking-wide">
+                              {lang === 'en' ? 'HOT' : 'হট'}
+                            </span>
+                          </span>
+                        </div>
                       )}
                       <img src={bank.logo} alt={bank.name} loading="lazy" />
                     </div>
@@ -314,6 +324,7 @@ export default function HomePage() {
                 ))}
               </div>
 
+              {/* 8 Corporate Banking Menu Icons */}
               <div className="grid grid-cols-4 gap-y-5 gap-x-2 text-center text-sm mt-7 px-1">
                 {MENU_ITEMS.map((item) => (
                   <button
@@ -400,7 +411,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Plate 4: Partners */}
+          {/* Plate 4: Trusted Partners Marquee */}
           <section className="w-full bg-white border-y border-gray-100 shadow-sm py-5">
             <div className="max-w-xl mx-auto px-4 mb-3">
               <h3 className="text-lg font-bold text-gray-800 border-b-2 border-primary-600 inline-block pb-1">
@@ -443,7 +454,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Plate 5: Reviews */}
+          {/* Plate 5: Customer Reviews */}
           <section className="w-full bg-white border-y border-gray-100 shadow-sm pt-1 pb-5">
             <div className="max-w-xl mx-auto px-4">
               <CustomerReviews variant="slider" />
@@ -531,7 +542,6 @@ export default function HomePage() {
 
           {/* Plate 8: Full-Width Footer */}
           <footer className="w-full bg-white text-gray-800 pt-6 text-left border-t-4 border-primary-600">
-            {/* BOTTOM DEDICATED APP DOWNLOAD STRIP (Home Page Bottom - Hidden inside Standalone App) */}
             {!isStandalone && (
               <div className="max-w-xl mx-auto px-4 mb-6">
                 <div className="bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 rounded-2xl p-4 text-white shadow-md flex items-center justify-between gap-3 text-left border border-emerald-400/30">
@@ -549,9 +559,11 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={triggerInstallApp}
-                    className="shrink-0 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5"
+                    disabled={isDownloading}
+                    className="shrink-0 bg-white hover:bg-emerald-50 text-primary-800 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all flex items-center gap-1.5 disabled:opacity-75"
                   >
-                    <i className="bx bx-download text-base" /> {t.footerInstallBtn}
+                    <i className={`bx ${isDownloading ? 'bx-loader-alt bx-spin' : 'bx-download'} text-base`} />
+                    {isDownloading ? t.pwaDownloadingBtn : t.footerInstallBtn}
                   </button>
                 </div>
               </div>
